@@ -1,0 +1,2 @@
+{"timestamp":"2026-12-24T08:00:00Z","station":"KJFK","hero":{"icao24":"a8083c","callsign":"AAL12","altitude_ft":35000,"velocity_kts":460,"heading_deg":245},"traffic_count":14}
+{"timestamp":"2026-12-24T08:05:00Z","station":"KJFK","hero":{"icao24":"a8083c","callsign":"AAL12","altitude_ft":28400,"velocity_kts":410,"heading_deg":248},"traffic_count":16}
