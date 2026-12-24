@@ -1,311 +1,258 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Empirical — AeroPulse</title>
-  <style>
-    :root {
-      --bg: #070b14;
-      --panel: #0d1526;
-      --panel-2: #121d33;
-      --border: #1e2d4a;
-      --text: #e6eefc;
-      --muted: #8fa3c4;
-      --accent: #38bdf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 24px;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-    }
-    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 16px; }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      display: grid;
-      gap: 14px;
-    }
-    .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
-    h1 { margin: 0; font-size: 20px; }
-    .sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
-    .pill {
-      font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--muted);
-    }
-    .pill.live { border-color: rgba(34,197,94,.45); color: #86efac; }
-    .pill.stub { border-color: rgba(245,158,11,.45); color: #fcd34d; }
-    .pill.fixture { border-color: rgba(56,189,248,.45); color: #7dd3fc; }
-    .controls { display: grid; grid-template-columns: 1fr 110px 96px auto; gap: 10px; }
-    @media (max-width: 720px) { .controls { grid-template-columns: 1fr 1fr; } .controls button { grid-column: 1 / -1; } }
-    input, select, button {
-      height: 38px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      padding: 0 12px;
-      font-size: 13px;
-    }
-    button {
-      background: #0284c7;
-      border-color: #0ea5e9;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.secondary { background: var(--panel-2); border-color: var(--border); font-weight: 500; }
-    button:disabled { opacity: .55; cursor: not-allowed; }
-    .banner {
-      display: none;
-      padding: 10px 12px;
-      border-radius: 9px;
-      font-size: 13px;
-      border: 1px solid rgba(239,68,68,.45);
-      background: rgba(239,68,68,.12);
-      color: #fca5a5;
-    }
-    .banner.show { display: block; }
-    .replay-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .replay-bar input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--accent); }
-    pre {
-      margin: 0;
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      font-size: 12px;
-      overflow: auto;
-      max-height: 260px;
-    }
-    .hero-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 640px) { .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .stat {
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
-    .stat .v { font-size: 18px; font-weight: 700; margin-top: 4px; }
-  </style>
+  <title>Empirical</title>
+  <link rel="stylesheet" href="./assets/styles/tokens.css" />
+  <link rel="stylesheet" href="./assets/styles/main.css" />
 </head>
+
 <body>
-  <main class="wrap">
-    <section class="card">
-      <div class="header-row">
-        <div>
-          <h1>Empirical — AeroPulse MVP</h1>
-          <p class="sub">Frontend connected to the Render proxy with offline fixture fallback.</p>
+  <div id="app">
+
+    <!-- ================= TOP BAR ================= -->
+    <header id="topbar">
+      <div class="brand">EMPIRICAL <span class="tag">MVP</span></div>
+
+      <div class="ticker" aria-live="polite">
+        <span id="tickerTrack" class="ticker-track">AEROPULSE · loading telemetry…</span>
+      </div>
+
+      <div class="topbar-right">
+        <span id="sourcePill" class="pill fixture">Fixture</span>
+        <span id="cachePill" class="pill">Cache: n/a</span>
+        <span id="updatedPill" class="pill">Updated: --</span>
+        <span id="clock" class="clock mono">--:--:--</span>
+      </div>
+    </header>
+
+    <div id="statusStrip" class="status-strip ok">
+      <span id="statusDot" class="pulse-dot ok"></span>
+      <span id="statusLabel" class="status-label">SYSTEM NOMINAL</span>
+      <span id="statusCounters" class="status-counters mono"></span>
+    </div>
+
+    <!-- ================= LEFT RAIL ================= -->
+    <aside id="leftrail" class="rail">
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Query</span>
         </div>
-        <div class="badges">
-          <span id="sourcePill" class="pill fixture">Fixture</span>
-          <span id="cachePill" class="pill">Cache: n/a</span>
-          <span id="updatedPill" class="pill">Updated: --</span>
+
+        <div class="field">
+          <label for="proxyUrl">Proxy URL</label>
+          <input id="proxyUrl" class="input" type="url" value="https://empirical-api-fjhg.onrender.com" />
         </div>
-      </div>
 
-      <div class="controls">
-        <input id="proxyUrl" type="url" value="https://empirical-api-fjhg.onrender.com" aria-label="Proxy URL" />
-        <input id="icao24" type="text" value="a8083c" maxlength="6" aria-label="ICAO24 hex" />
-        <input id="station" type="text" value="KJFK" maxlength="4" aria-label="Station ICAO" />
-        <button id="fetchBtn" type="button">Save &amp; Fetch</button>
-      </div>
-      <div id="errorBanner" class="banner" role="alert"></div>
-    </section>
-
-    <section class="card">
-      <div class="header-row">
-        <strong>Offline Replay Fixture (fixtures/snapshots.jsonl)</strong>
-        <div class="badges">
-          <button id="loadFixtureBtn" class="secondary" type="button">Load Fixture</button>
-          <button id="toggleJsonBtn" class="secondary" type="button">Hide JSON</button>
+        <div class="row">
+          <div class="field grow">
+            <label for="icao24">ICAO24</label>
+            <input id="icao24" class="input" type="text" value="a8083c" maxlength="6" />
+          </div>
+          <div class="field grow">
+            <label for="station">Station</label>
+            <input id="station" class="input" type="text" value="KJFK" maxlength="4" />
+          </div>
         </div>
-      </div>
 
-      <div class="replay-bar">
-        <input id="scrubber" type="range" min="0" max="1" value="1" />
-        <span id="frameLabel" class="pill">2 / 2</span>
-        <button id="playBtn" class="secondary" type="button">Play</button>
-        <select id="speedSelect" aria-label="Playback speed">
-          <option value="1000">1x</option>
-          <option value="500">2x</option>
-          <option value="250">4x</option>
-        </select>
-      </div>
+        <button id="fetchBtn" class="btn" type="button">Save &amp; Fetch</button>
+        <div id="errorBanner" class="banner" role="alert"></div>
+      </section>
 
-      <pre id="jsonView"></pre>
-    </section>
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Watchlist</span>
+          <span class="panel-sub">click to load</span>
+        </div>
+        <div id="watchlistChips" class="chips"></div>
+      </section>
 
-    <section class="card">
-      <div class="header-row">
-        <strong>Hero Flight Telemetry</strong>
-        <span id="heroMeta" class="sub">icao24: a8083c · station: KJFK</span>
-      </div>
-      <div class="hero-grid">
-        <div class="stat"><div class="k">Callsign</div><div id="heroCallsign" class="v">AAL12</div></div>
-        <div class="stat"><div class="k">Altitude</div><div id="heroAlt" class="v">28400 ft</div></div>
-        <div class="stat"><div class="k">Speed</div><div id="heroSpeed" class="v">410 kts</div></div>
-        <div class="stat"><div class="k">Heading</div><div id="heroHeading" class="v">248°</div></div>
-      </div>
-    </section>
-  </main>
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Scenarios</span>
+        </div>
+        <div class="scenarios">
+          <button id="scnDelay" class="btn ghost" type="button">+25 min inbound delay</button>
+          <button id="scnSecurity" class="btn ghost" type="button">Security surge</button>
+          <button id="scnNotam" class="btn ghost" type="button">NOTAM reroute</button>
+          <button id="scnReset" class="btn danger" type="button">Reset</button>
+          <button id="autoSimToggle" class="btn ghost" type="button">Auto-sim: OFF</button>
+        </div>
+      </section>
 
-  <script>
-    const FIXTURES = [
-      {
-        timestamp: "2026-12-24T08:00:00Z",
-        station: "KJFK",
-        hero: { icao24: "a8083c", callsign: "AAL12", altitude_ft: 21500, velocity_kts: 365, heading_deg: 242 },
-        traffic_count: 14,
-      },
-      {
-        timestamp: "2026-12-24T08:05:00Z",
-        station: "KJFK",
-        hero: { icao24: "a8083c", callsign: "AAL12", altitude_ft: 28400, velocity_kts: 410, heading_deg: 248 },
-        traffic_count: 16,
-      },
-    ];
+    </aside>
 
-    const els = {
-      proxyUrl: document.getElementById("proxyUrl"),
-      icao24: document.getElementById("icao24"),
-      station: document.getElementById("station"),
-      fetchBtn: document.getElementById("fetchBtn"),
-      loadFixtureBtn: document.getElementById("loadFixtureBtn"),
-      toggleJsonBtn: document.getElementById("toggleJsonBtn"),
-      errorBanner: document.getElementById("errorBanner"),
-      sourcePill: document.getElementById("sourcePill"),
-      cachePill: document.getElementById("cachePill"),
-      updatedPill: document.getElementById("updatedPill"),
-      scrubber: document.getElementById("scrubber"),
-      frameLabel: document.getElementById("frameLabel"),
-      playBtn: document.getElementById("playBtn"),
-      speedSelect: document.getElementById("speedSelect"),
-      jsonView: document.getElementById("jsonView"),
-      heroMeta: document.getElementById("heroMeta"),
-      heroCallsign: document.getElementById("heroCallsign"),
-      heroAlt: document.getElementById("heroAlt"),
-      heroSpeed: document.getElementById("heroSpeed"),
-      heroHeading: document.getElementById("heroHeading"),
-    };
+    <!-- ================= MAIN STAGE ================= -->
+    <main id="stage">
 
-    let idx = FIXTURES.length - 1;
-    let timer = null;
+      <!-- HERO STRIP -->
+      <section class="hero-strip" id="heroStrip">
+        <div class="hero-top">
+          <span id="heroCallsign" class="hero-callsign">--</span>
+          <span id="heroRoute" class="hero-route">-- → --</span>
+          <span id="heroPhase" class="hero-phase">--</span>
+        </div>
+        <div id="heroMeta" class="hero-meta">icao24: -- · station: --</div>
+        <div class="hero-grid">
+          <div class="stat">
+            <div class="k">Altitude</div>
+            <div id="heroAlt" class="v">--</div>
+          </div>
+          <div class="stat">
+            <div class="k">Speed</div>
+            <div id="heroSpeed" class="v">--</div>
+          </div>
+          <div class="stat">
+            <div class="k">Heading</div>
+            <div id="heroHeading" class="v">--</div>
+          </div>
+          <div class="stat">
+            <div class="k">ETA</div>
+            <div id="heroEta" class="v small">--</div>
+          </div>
+        </div>
+      </section>
 
-    function setError(msg) {
-      els.errorBanner.textContent = msg || "";
-      els.errorBanner.classList.toggle("show", Boolean(msg));
-    }
+      <!-- PASSENGER TIMELINE -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Passenger Timeline</span>
+          <span id="timelineState" class="panel-sub">nominal</span>
+        </div>
+        <div id="timelineRail" class="timeline">
+          <div class="tl-node" data-node="bag">
+            <div class="tl-dot"></div>
+            <div class="tl-label">Bag drop by</div>
+            <div class="tl-time" data-time="bag">--</div>
+          </div>
+          <div class="tl-node" data-node="sec">
+            <div class="tl-dot"></div>
+            <div class="tl-label">Security</div>
+            <div class="tl-time" data-time="sec">--</div>
+          </div>
+          <div class="tl-node" data-node="food">
+            <div class="tl-dot"></div>
+            <div class="tl-label">Food window</div>
+            <div class="tl-time" data-time="food">--</div>
+          </div>
+          <div class="tl-node" data-node="gate">
+            <div class="tl-dot"></div>
+            <div class="tl-label">Walk to gate</div>
+            <div class="tl-time" data-time="gate">--</div>
+          </div>
+        </div>
+      </section>
 
-    function setSourcePill(source) {
-      els.sourcePill.className = "pill";
-      if (source === "opensky-oauth2") {
-        els.sourcePill.classList.add("live");
-        els.sourcePill.textContent = "OpenSky live";
-      } else if (source === "proxy-stub") {
-        els.sourcePill.classList.add("stub");
-        els.sourcePill.textContent = "Proxy stub";
-      } else {
-        els.sourcePill.classList.add("fixture");
-        els.sourcePill.textContent = "Fixture";
-      }
-    }
+      <!-- ROTATION -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Rotation / Inbound Context</span>
+        </div>
+        <div class="row wrap">
+          <div class="stat grow">
+            <div class="k">Inbound</div>
+            <div id="rotIn" class="v small">--</div>
+          </div>
+          <div class="stat grow">
+            <div class="k">Turnaround</div>
+            <div id="rotTurn" class="v small">--</div>
+          </div>
+          <div class="stat grow">
+            <div class="k">Outbound</div>
+            <div id="rotOut" class="v small">--</div>
+          </div>
+        </div>
+      </section>
 
-    function renderHero(hero, station, source, cached) {
-      const icao = (hero?.icao24 || els.icao24.value || "--").toLowerCase();
-      const stn = station || els.station.value || "--";
-      els.heroMeta.textContent = `icao24: ${icao} · station: ${stn}`;
-      els.heroCallsign.textContent = hero?.callsign ?? "--";
-      els.heroAlt.textContent = hero?.altitude_ft != null ? `${hero.altitude_ft} ft` : "--";
-      els.heroSpeed.textContent = hero?.velocity_kts != null ? `${hero.velocity_kts} kts` : "--";
-      els.heroHeading.textContent = hero?.heading_deg != null ? `${hero.heading_deg}°` : "--";
-      setSourcePill(source);
-      els.cachePill.textContent = `Cache: ${cached === true ? "hit" : cached === false ? "miss" : "n/a"}`;
-      els.updatedPill.textContent = `Updated: ${new Date().toLocaleTimeString()}`;
-    }
+      <!-- NOTAM -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">NOTAM Area &amp; Flight-Time Bounds</span>
+          <span id="notamCount" class="panel-sub">--</span>
+        </div>
+        <div id="notamPanel" class="row wrap"></div>
+      </section>
 
-    function renderFixtureFrame(i) {
-      idx = Math.max(0, Math.min(FIXTURES.length - 1, i));
-      const snap = FIXTURES[idx];
-      els.scrubber.value = String(idx);
-      els.frameLabel.textContent = `${idx + 1} / ${FIXTURES.length}`;
-      els.jsonView.textContent = JSON.stringify(snap, null, 2);
-      renderHero(snap.hero, snap.station, "fixture", null);
-    }
+      <!-- GATE NAV -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Indoor Gate Navigation</span>
+          <span id="gateRouteLabel" class="panel-sub">--</span>
+        </div>
+        <div id="gateNav"></div>
+      </section>
 
-    function stopPlay() {
-      if (timer) clearInterval(timer);
-      timer = null;
-      els.playBtn.textContent = "Play";
-    }
+      <!-- FOOD -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Time-Aware Food Discovery</span>
+          <span id="foodState" class="panel-sub">--</span>
+        </div>
+        <div id="foodRow" class="chips"></div>
+      </section>
 
-    els.loadFixtureBtn.addEventListener("click", () => {
-      stopPlay();
-      setError("");
-      renderFixtureFrame(FIXTURES.length - 1);
-    });
+    </main>
 
-    els.scrubber.addEventListener("input", (e) => {
-      stopPlay();
-      renderFixtureFrame(Number(e.target.value));
-    });
+    <!-- ================= RIGHT RAIL ================= -->
+    <aside id="rightrail" class="rail">
 
-    els.playBtn.addEventListener("click", () => {
-      if (timer) return stopPlay();
-      els.playBtn.textContent = "Pause";
-      timer = setInterval(() => {
-        renderFixtureFrame((idx + 1) % FIXTURES.length);
-      }, Number(els.speedSelect.value));
-    });
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Offline Replay</span>
+          <span class="panel-sub">fixtures/snapshots.jsonl</span>
+        </div>
 
-    els.toggleJsonBtn.addEventListener("click", () => {
-      const hidden = els.jsonView.style.display === "none";
-      els.jsonView.style.display = hidden ? "block" : "none";
-      els.toggleJsonBtn.textContent = hidden ? "Hide JSON" : "Show JSON";
-    });
+        <div class="row">
+          <button id="loadFixtureBtn" class="btn ghost" type="button">Load Fixture</button>
+          <button id="toggleJsonBtn" class="btn ghost" type="button">Show JSON</button>
+        </div>
 
-    els.fetchBtn.addEventListener("click", async () => {
-      const base = els.proxyUrl.value.trim().replace(/\/+$/, "");
-      const icao = els.icao24.value.trim().toLowerCase();
-      const stn = els.station.value.trim().toUpperCase();
-      els.icao24.value = icao;
-      els.station.value = stn;
+        <div class="replay-bar">
+          <input id="scrubber" type="range" min="0" max="1" value="1" />
+          <span id="frameLabel" class="pill">2 / 2</span>
+        </div>
 
-      if (!/^[0-9a-f]{6}$/.test(icao)) return setError("icao24 must be 6 hex characters (e.g., a8083c).");
-      if (!/^[A-Z0-9]{4}$/.test(stn)) return setError("station must be 4 uppercase characters (e.g., KJFK).");
+        <div class="replay-bar">
+          <button id="playBtn" class="btn ghost" type="button">Play</button>
+          <select id="speedSelect" class="input" style="width:auto">
+            <option value="1000">1x</option>
+            <option value="500">2x</option>
+            <option value="250">4x</option>
+          </select>
+        </div>
 
-      setError("");
-      els.fetchBtn.disabled = true;
-      els.fetchBtn.textContent = "Fetching...";
-      try {
-        const res = await fetch(`${base}/api/hero-flight?icao24=${icao}&station=${stn}`);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        els.jsonView.textContent = JSON.stringify(data, null, 2);
-        renderHero(data, data.station || stn, data.source || "proxy-stub", data.cached);
-      } catch (err) {
-        setError(`Fetch failed: ${err.message || err}`);
-      } finally {
-        els.fetchBtn.disabled = false;
-        els.fetchBtn.textContent = "Save & Fetch";
-      }
-    });
+        <pre id="jsonView" class="json" style="display:none"></pre>
+      </section>
 
-    renderFixtureFrame(idx);
-  </script>
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">Event Log</span>
+          <span class="panel-sub">last 50</span>
+        </div>
+        <div id="eventLog"></div>
+      </section>
+
+    </aside>
+
+    <!-- ================= BOTTOM BAR ================= -->
+    <footer id="bottombar">
+      <span>data: <span id="bbSource">fixture</span></span>
+      <span class="sep">|</span>
+      <span>last good: <span id="bbLastGood">--</span></span>
+      <span class="sep">|</span>
+      <span>errors: <span id="bbErrors">0</span></span>
+      <span class="grow"></span>
+      <span>EMPIRICAL · <span id="bbStation">KJFK</span></span>
+    </footer>
+
+    <div id="shortcutsOverlay" class="overlay"></div>
+
+  </div>
+
+  <script type="module" src="./src/main.js"></script>
 </body>
+
 </html>

@@ -1,0 +1,13 @@
+{
+  "terminal": "T4",
+  "from": "SEC",
+  "to": "B22",
+  "minutes": 6,
+  "nodes": [
+    { "id": "SEC", "label": "Security", "x": 40,  "y": 40 },
+    { "id": "C1",  "label": "C1",       "x": 140, "y": 40 },
+    { "id": "B22", "label": "B22",      "x": 240, "y": 120 },
+    { "id": "F3",  "label": "Food",     "x": 140, "y": 120 }
+  ],
+  "edges": [["SEC","C1"],["C1","B22"],["SEC","F3"],["F3","B22"]]
+}

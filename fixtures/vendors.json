@@ -1,0 +1,7 @@
+{
+  "vendors": [
+    { "name": "Blue Bottle",  "openUntil": "09:00", "eat_minutes": 12 },
+    { "name": "Shake Shack",  "openUntil": "08:40", "eat_minutes": 20 },
+    { "name": "Hudson News",  "openUntil": "23:59", "eat_minutes": 5 }
+  ]
+}

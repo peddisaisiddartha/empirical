@@ -1,0 +1,217 @@
+// src/main.js
+// Entry point. Wires DOM, store subscriptions, UI renderers, and events.
+
+import {
+  getState,
+  subscribe,
+  setQuery,
+  setError,
+  setPlaying,
+  beginLiveFetch,
+  applyLiveTelemetry,
+  applyLiveError,
+  applyDelay,
+  applySecuritySurge,
+  applyNotamReroute,
+  resetScenarios,
+  toggleWatch,
+} from "./state/store.js";
+
+import { renderBadges }   from "./ui/badges.js";
+import { validateInputs, renderBanner } from "./ui/banner.js";
+import { renderHeroCard } from "./ui/heroCard.js";
+import { initReplayDeck, renderReplayDeck, loadFixtureFile } from "./ui/replayDeck.js";
+import { renderTopBar, startClock } from "./ui/topBar.js";
+import { renderTimeline } from "./ui/timeline.js";
+import { renderRotation } from "./ui/rotation.js";
+import { renderNotamPanel } from "./ui/notamPanel.js";
+import { renderGateNav }   from "./ui/gateNav.js";
+import { renderFoodRow }   from "./ui/foodRow.js";
+import { renderEventLog }  from "./ui/eventLog.js";
+import { renderStatusStrip } from "./ui/statusStrip.js";
+import { initAutoSim, renderAutoSim } from "./ui/autoSim.js";
+import { initShortcuts } from "./ui/shortcuts.js";
+
+const FIXTURE_URL = "./fixtures/snapshots.jsonl";
+
+const $ = (id) => document.getElementById(id);
+
+const els = {
+  // top bar
+  tickerTrack:  $("tickerTrack"),
+  clock:        $("clock"),
+  sourcePill:   $("sourcePill"),
+  cachePill:    $("cachePill"),
+  updatedPill:  $("updatedPill"),
+
+  // status strip
+  statusStrip:    $("statusStrip"),
+  statusDot:      $("statusDot"),
+  statusLabel:    $("statusLabel"),
+  statusCounters: $("statusCounters"),
+
+  // left rail
+  proxyUrl:     $("proxyUrl"),
+  icao24:       $("icao24"),
+  station:      $("station"),
+  fetchBtn:     $("fetchBtn"),
+  errorBanner:  $("errorBanner"),
+  watchlistChips: $("watchlistChips"),
+  scnDelay:     $("scnDelay"),
+  scnSecurity:  $("scnSecurity"),
+  scnNotam:     $("scnNotam"),
+  scnReset:     $("scnReset"),
+  autoSimToggle: $("autoSimToggle"),
+
+  // stage
+  heroCallsign: $("heroCallsign"),
+  heroRoute:    $("heroRoute"),
+  heroPhase:    $("heroPhase"),
+  heroMeta:     $("heroMeta"),
+  heroAlt:      $("heroAlt"),
+  heroSpeed:    $("heroSpeed"),
+  heroHeading:  $("heroHeading"),
+  heroEta:      $("heroEta"),
+
+  timelineState: $("timelineState"),
+  timelineRail:  $("timelineRail"),
+
+  rotIn:        $("rotIn"),
+  rotTurn:      $("rotTurn"),
+  rotOut:       $("rotOut"),
+
+  notamCount:   $("notamCount"),
+  notamPanel:   $("notamPanel"),
+
+  gateNav:      $("gateNav"),
+  gateRouteLabel: $("gateRouteLabel"),
+
+  foodRow:      $("foodRow"),
+  foodState:    $("foodState"),
+
+  // right rail
+  loadFixtureBtn: $("loadFixtureBtn"),
+  toggleJsonBtn:  $("toggleJsonBtn"),
+  scrubber:       $("scrubber"),
+  frameLabel:     $("frameLabel"),
+  playBtn:        $("playBtn"),
+  speedSelect:    $("speedSelect"),
+  jsonView:       $("jsonView"),
+  eventLog:       $("eventLog"),
+
+  // bottom bar
+  bbSource:     $("bbSource"),
+  bbLastGood:   $("bbLastGood"),
+  bbErrors:     $("bbErrors"),
+  bbStation:    $("bbStation"),
+
+  // overlay
+  shortcutsOverlay: $("shortcutsOverlay"),
+};
+
+/* ---------- render on every store change ---------- */
+
+function render(state) {
+  renderBadges(state, els);
+  renderBanner(state, els);
+  renderTopBar(state, els);
+  renderStatusStrip(state, els);
+  renderHeroCard(state, els);
+  renderTimeline(state, els);
+  renderRotation(state, els);
+  renderNotamPanel(state, els);
+  renderGateNav(state, els);
+  renderFoodRow(state, els);
+  renderReplayDeck(state, els);
+  renderAutoSim(state, els);
+  renderEventLog(state, els);
+  renderWatchlist(state, els);
+}
+
+subscribe(render);
+
+/* ---------- watchlist chips ---------- */
+
+function renderWatchlist(state, els) {
+  const list = state.watchlist || [];
+  els.watchlistChips.innerHTML = "";
+  if (list.length === 0) {
+    const empty = document.createElement("span");
+    empty.className = "faint mono";
+    empty.textContent = "none";
+    els.watchlistChips.appendChild(empty);
+    return;
+  }
+  for (const hex of list) {
+    const chip = document.createElement("span");
+    chip.className = "chip" + (state.query?.icao24 === hex ? " active" : "");
+    chip.textContent = hex;
+    chip.title = "click to load";
+    chip.addEventListener("click", () => {
+      els.icao24.value = hex;
+      setQuery({ icao24: hex });
+      els.fetchBtn.click();
+    });
+    els.watchlistChips.appendChild(chip);
+  }
+}
+
+/* ---------- replay deck ---------- */
+
+initReplayDeck(els, FIXTURE_URL);
+
+/* ---------- scenario buttons ---------- */
+
+els.scnDelay.addEventListener("click", () => applyDelay(25));
+els.scnSecurity.addEventListener("click", () => applySecuritySurge(20));
+els.scnNotam.addEventListener("click", () => applyNotamReroute());
+els.scnReset.addEventListener("click", () => resetScenarios());
+
+/* ---------- auto-sim + shortcuts ---------- */
+
+initAutoSim(els);
+initShortcuts(els, els.fetchBtn);
+
+/* ---------- fetch button ---------- */
+
+els.fetchBtn.addEventListener("click", async () => {
+  const base = els.proxyUrl.value.trim().replace(/\/+$/, "");
+  const query = {
+    icao24: els.icao24.value.trim().toLowerCase(),
+    station: els.station.value.trim().toUpperCase(),
+  };
+  els.icao24.value = query.icao24;
+  els.station.value = query.station;
+  setQuery(query);
+
+  const err = validateInputs(query);
+  if (err) { setError(err); return; }
+
+  els.fetchBtn.disabled = true;
+  els.fetchBtn.textContent = "Fetching...";
+  beginLiveFetch();
+
+  try {
+    const url = `${base}/api/hero-flight?icao24=${query.icao24}&station=${query.station}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    applyLiveTelemetry(data);
+  } catch (e) {
+    applyLiveError(`Fetch failed: ${e.message || e}`);
+  } finally {
+    els.fetchBtn.disabled = false;
+    els.fetchBtn.textContent = "Save & Fetch";
+  }
+});
+
+/* ---------- clock + boot ---------- */
+
+startClock(els);
+
+loadFixtureFile(FIXTURE_URL)
+  .then(() => render(getState()))
+  .catch((e) => {
+    console.error("[boot] fixture load failed:", e);
+    render(getState());
+  });
