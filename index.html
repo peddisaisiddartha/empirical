@@ -144,6 +144,63 @@
       scrubber.addEventListener("input", (e) => renderFrame(Number(e.target.value)));
 
       loadFixture();
+
+      (() => {
+  const host = document.getElementById("output");
+  if (!host) return;
+
+  const panel = document.createElement("div");
+  panel.style.cssText = "margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;";
+  panel.innerHTML = `
+    <button id="playBtn" type="button">Play</button>
+    <select id="speedSel">
+      <option value="1000" selected>1x</option>
+      <option value="500">2x</option>
+      <option value="250">4x</option>
+    </select>
+    <div id="cards" style="width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px;"></div>
+  `;
+  host.parentNode.insertBefore(panel, host.nextSibling);
+
+  const playBtn = document.getElementById("playBtn");
+  const speedSel = document.getElementById("speedSel");
+  const cardsEl = document.getElementById("cards");
+  let timer = null;
+
+  function drawCards() {
+    const cur = snapshots[Number(scrubber.value) || 0];
+    if (!cur) return;
+    const h = cur.hero || cur;
+    cardsEl.innerHTML = `
+      <div style="border:1px solid #475569;padding:8px;border-radius:6px;">
+        <strong>${h.callsign || h.icao24 || "FLIGHT"}</strong>
+        <div>Alt: ${h.altitude_ft ?? "—"} ft</div>
+        <div>Speed: ${h.velocity_kts ?? "—"} kts</div>
+        <div>Heading: ${h.heading_deg ?? "—"}°</div>
+      </div>
+    `;
+  }
+
+  function stop() { clearInterval(timer); timer = null; playBtn.textContent = "Play"; }
+  function start() {
+    if (snapshots.length <= 1) return;
+    stop();
+    playBtn.textContent = "Pause";
+    timer = setInterval(() => {
+      const next = (Number(scrubber.value) + 1) % snapshots.length;
+      renderFrame(next);
+      drawCards();
+    }, Number(speedSel.value) || 1000);
+  }
+
+  playBtn.onclick = () => (timer ? stop() : start());
+  speedSel.onchange = () => { if (timer) start(); };
+  scrubber.addEventListener("input", drawCards);
+  loadFixtureBtn.addEventListener("click", () => setTimeout(drawCards, 150));
+  saveBtn.addEventListener("click", () => setTimeout(drawCards, 400));
+  setTimeout(drawCards, 250);
+})();
+      
     </script>
   </body>
 </html>
