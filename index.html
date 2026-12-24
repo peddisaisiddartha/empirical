@@ -1,206 +1,311 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Empirical — AeroPulse</title>
-    <style>
-      :root {
-        --bg: #0b1020;
-        --panel: #121a33;
-        --text: #eef2ff;
-        --muted: #9aa7cc;
-        --accent: #38bdf8;
-        --border: #25335c;
-      }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-        background: var(--bg);
-        color: var(--text);
-        padding: 24px;
-      }
-      .wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 16px; }
-      .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
-      h1 { margin: 0 0 6px; font-size: 1.5rem; }
-      p { margin: 0; color: var(--muted); }
-      .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
-      input[type="url"], input[type="text"] {
-        flex: 1 1 240px; padding: 10px 12px; border-radius: 8px;
-        border: 1px solid var(--border); background: #0b1020; color: var(--text);
-      }
-      input[type="range"] { flex: 1 1 220px; }
-      button {
-        padding: 10px 14px; border-radius: 8px; border: 0;
-        background: var(--accent); color: #06121f; font-weight: 600; cursor: pointer;
-      }
-      button.secondary { background: #1e2b52; color: var(--text); border: 1px solid var(--border); }
-      pre {
-        margin: 12px 0 0; padding: 12px; border-radius: 8px;
-        background: #090d1a; border: 1px solid var(--border); overflow: auto;
-        font-size: 0.85rem; color: #cbd5e1;
-      }
-      .badge {
-        display: inline-block; margin-top: 10px; padding: 4px 10px; border-radius: 999px;
-        background: rgba(56, 189, 248, 0.14); color: var(--accent); font-size: 0.82rem;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="wrap">
-      <section class="card">
-        <h1>Empirical — AeroPulse MVP</h1>
-        <p>Frontend connected to the Render proxy with offline fixture fallback.</p>
-        <div class="badge" id="status">Idle</div>
-        <div class="row">
-          <input id="apiBaseInput" type="url" placeholder="https://empirical-api-fjhg.onrender.com" />
-          <input id="icaoInput" type="text" value="a8083c" maxlength="6" style="max-width:120px" />
-          <input id="stationInput" type="text" value="KJFK" maxlength="4" style="max-width:110px" />
-          <button id="saveBtn" type="button">Save &amp; Fetch</button>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Empirical — AeroPulse</title>
+  <style>
+    :root {
+      --bg: #070b14;
+      --panel: #0d1526;
+      --panel-2: #121d33;
+      --border: #1e2d4a;
+      --text: #e6eefc;
+      --muted: #8fa3c4;
+      --accent: #38bdf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 16px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: grid;
+      gap: 14px;
+    }
+    .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { margin: 2px 0 0; color: var(--muted); font-size: 13px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--muted);
+    }
+    .pill.live { border-color: rgba(34,197,94,.45); color: #86efac; }
+    .pill.stub { border-color: rgba(245,158,11,.45); color: #fcd34d; }
+    .pill.fixture { border-color: rgba(56,189,248,.45); color: #7dd3fc; }
+    .controls { display: grid; grid-template-columns: 1fr 110px 96px auto; gap: 10px; }
+    @media (max-width: 720px) { .controls { grid-template-columns: 1fr 1fr; } .controls button { grid-column: 1 / -1; } }
+    input, select, button {
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      padding: 0 12px;
+      font-size: 13px;
+    }
+    button {
+      background: #0284c7;
+      border-color: #0ea5e9;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary { background: var(--panel-2); border-color: var(--border); font-weight: 500; }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      border: 1px solid rgba(239,68,68,.45);
+      background: rgba(239,68,68,.12);
+      color: #fca5a5;
+    }
+    .banner.show { display: block; }
+    .replay-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .replay-bar input[type="range"] { flex: 1; min-width: 180px; accent-color: var(--accent); }
+    pre {
+      margin: 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 12px;
+      overflow: auto;
+      max-height: 260px;
+    }
+    .hero-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 640px) { .hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stat {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .stat .v { font-size: 18px; font-weight: 700; margin-top: 4px; }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="card">
+      <div class="header-row">
+        <div>
+          <h1>Empirical — AeroPulse MVP</h1>
+          <p class="sub">Frontend connected to the Render proxy with offline fixture fallback.</p>
         </div>
-      </section>
-
-      <section class="card">
-        <strong>Offline Replay Fixture (<code>fixtures/snapshots.jsonl</code>)</strong>
-        <div class="row">
-          <button id="loadFixtureBtn" class="secondary" type="button">Load Fixture</button>
-          <input id="scrubber" type="range" min="0" max="0" value="0" disabled />
-          <span id="frameLabel">0 / 0</span>
+        <div class="badges">
+          <span id="sourcePill" class="pill fixture">Fixture</span>
+          <span id="cachePill" class="pill">Cache: n/a</span>
+          <span id="updatedPill" class="pill">Updated: --</span>
         </div>
-        <pre id="output">{ "branch": "dev", "status": "ready" }</pre>
-      </section>
-    </div>
-
-    <script src="./config.example.js"></script>
-    <script>
-      const STORAGE_KEY = "empirical_api_base";
-      const cfg = window.EMPIRICAL_CONFIG || {};
-      const apiInput = document.getElementById("apiBaseInput");
-      const icaoInput = document.getElementById("icaoInput");
-      const stationInput = document.getElementById("stationInput");
-      const statusEl = document.getElementById("status");
-      const outputEl = document.getElementById("output");
-      const saveBtn = document.getElementById("saveBtn");
-      const loadFixtureBtn = document.getElementById("loadFixtureBtn");
-      const scrubber = document.getElementById("scrubber");
-      const frameLabel = document.getElementById("frameLabel");
-
-      let snapshots = [];
-
-      apiInput.value = localStorage.getItem(STORAGE_KEY) || cfg.apiBase || "https://empirical-api-fjhg.onrender.com";
-      if (cfg.defaultIcao24) icaoInput.value = cfg.defaultIcao24;
-      if (cfg.defaultStation) stationInput.value = cfg.defaultStation;
-
-      function renderFrame(index) {
-        if (!snapshots.length) return;
-        const i = Math.max(0, Math.min(index, snapshots.length - 1));
-        scrubber.value = i;
-        frameLabel.textContent = `${i + 1} / ${snapshots.length}`;
-        outputEl.textContent = JSON.stringify(snapshots[i], null, 2);
-      }
-
-      async function loadFixture() {
-        try {
-          const res = await fetch(cfg.replayFixturePath || "./fixtures/snapshots.jsonl");
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const text = await res.text();
-          snapshots = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => JSON.parse(l));
-          scrubber.max = Math.max(0, snapshots.length - 1);
-          scrubber.disabled = snapshots.length === 0;
-          statusEl.textContent = `Fixture loaded (${snapshots.length} snapshots)`;
-          renderFrame(0);
-        } catch (err) {
-          statusEl.textContent = `Fixture error: ${err.message}`;
-        }
-      }
-
-      async function fetchProxy() {
-        const base = apiInput.value.trim().replace(/\/+$/, "");
-        const icao24 = icaoInput.value.trim().toLowerCase();
-        const station = stationInput.value.trim().toUpperCase();
-        localStorage.setItem(STORAGE_KEY, base);
-        if (!base) return;
-
-        statusEl.textContent = "Querying Render proxy...";
-        try {
-          const [replayRes, heroRes] = await Promise.all([
-            fetch(`${base}/api/replay/latest`),
-            fetch(`${base}/api/hero-flight?icao24=${encodeURIComponent(icao24)}&station=${encodeURIComponent(station)}`)
-          ]);
-          if (!replayRes.ok) throw new Error(`Replay HTTP ${replayRes.status}`);
-          if (!heroRes.ok) throw new Error(`Hero HTTP ${heroRes.status}`);
-          const [replay, hero] = await Promise.all([replayRes.json(), heroRes.json()]);
-          statusEl.textContent = "Connected to Render proxy";
-          outputEl.textContent = JSON.stringify({ replay, hero }, null, 2);
-        } catch (err) {
-          statusEl.textContent = `Proxy fallback (${err.message})`;
-          await loadFixture();
-        }
-      }
-
-      saveBtn.addEventListener("click", fetchProxy);
-      loadFixtureBtn.addEventListener("click", loadFixture);
-      scrubber.addEventListener("input", (e) => renderFrame(Number(e.target.value)));
-
-      loadFixture();
-
-      (() => {
-  const host = document.getElementById("output");
-  if (!host) return;
-
-  const panel = document.createElement("div");
-  panel.style.cssText = "margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;";
-  panel.innerHTML = `
-    <button id="playBtn" type="button">Play</button>
-    <select id="speedSel">
-      <option value="1000" selected>1x</option>
-      <option value="500">2x</option>
-      <option value="250">4x</option>
-    </select>
-    <div id="cards" style="width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-top:8px;"></div>
-  `;
-  host.parentNode.insertBefore(panel, host.nextSibling);
-
-  const playBtn = document.getElementById("playBtn");
-  const speedSel = document.getElementById("speedSel");
-  const cardsEl = document.getElementById("cards");
-  let timer = null;
-
-  function drawCards() {
-    const cur = snapshots[Number(scrubber.value) || 0];
-    if (!cur) return;
-    const h = cur.hero || cur;
-    cardsEl.innerHTML = `
-      <div style="border:1px solid #475569;padding:8px;border-radius:6px;">
-        <strong>${h.callsign || h.icao24 || "FLIGHT"}</strong>
-        <div>Alt: ${h.altitude_ft ?? "—"} ft</div>
-        <div>Speed: ${h.velocity_kts ?? "—"} kts</div>
-        <div>Heading: ${h.heading_deg ?? "—"}°</div>
       </div>
-    `;
-  }
 
-  function stop() { clearInterval(timer); timer = null; playBtn.textContent = "Play"; }
-  function start() {
-    if (snapshots.length <= 1) return;
-    stop();
-    playBtn.textContent = "Pause";
-    timer = setInterval(() => {
-      const next = (Number(scrubber.value) + 1) % snapshots.length;
-      renderFrame(next);
-      drawCards();
-    }, Number(speedSel.value) || 1000);
-  }
+      <div class="controls">
+        <input id="proxyUrl" type="url" value="https://empirical-api-fjhg.onrender.com" aria-label="Proxy URL" />
+        <input id="icao24" type="text" value="a8083c" maxlength="6" aria-label="ICAO24 hex" />
+        <input id="station" type="text" value="KJFK" maxlength="4" aria-label="Station ICAO" />
+        <button id="fetchBtn" type="button">Save &amp; Fetch</button>
+      </div>
+      <div id="errorBanner" class="banner" role="alert"></div>
+    </section>
 
-  playBtn.onclick = () => (timer ? stop() : start());
-  speedSel.onchange = () => { if (timer) start(); };
-  scrubber.addEventListener("input", drawCards);
-  loadFixtureBtn.addEventListener("click", () => setTimeout(drawCards, 150));
-  saveBtn.addEventListener("click", () => setTimeout(drawCards, 400));
-  setTimeout(drawCards, 250);
-})();
-      
-    </script>
-  </body>
+    <section class="card">
+      <div class="header-row">
+        <strong>Offline Replay Fixture (fixtures/snapshots.jsonl)</strong>
+        <div class="badges">
+          <button id="loadFixtureBtn" class="secondary" type="button">Load Fixture</button>
+          <button id="toggleJsonBtn" class="secondary" type="button">Hide JSON</button>
+        </div>
+      </div>
+
+      <div class="replay-bar">
+        <input id="scrubber" type="range" min="0" max="1" value="1" />
+        <span id="frameLabel" class="pill">2 / 2</span>
+        <button id="playBtn" class="secondary" type="button">Play</button>
+        <select id="speedSelect" aria-label="Playback speed">
+          <option value="1000">1x</option>
+          <option value="500">2x</option>
+          <option value="250">4x</option>
+        </select>
+      </div>
+
+      <pre id="jsonView"></pre>
+    </section>
+
+    <section class="card">
+      <div class="header-row">
+        <strong>Hero Flight Telemetry</strong>
+        <span id="heroMeta" class="sub">icao24: a8083c · station: KJFK</span>
+      </div>
+      <div class="hero-grid">
+        <div class="stat"><div class="k">Callsign</div><div id="heroCallsign" class="v">AAL12</div></div>
+        <div class="stat"><div class="k">Altitude</div><div id="heroAlt" class="v">28400 ft</div></div>
+        <div class="stat"><div class="k">Speed</div><div id="heroSpeed" class="v">410 kts</div></div>
+        <div class="stat"><div class="k">Heading</div><div id="heroHeading" class="v">248°</div></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const FIXTURES = [
+      {
+        timestamp: "2026-12-24T08:00:00Z",
+        station: "KJFK",
+        hero: { icao24: "a8083c", callsign: "AAL12", altitude_ft: 21500, velocity_kts: 365, heading_deg: 242 },
+        traffic_count: 14,
+      },
+      {
+        timestamp: "2026-12-24T08:05:00Z",
+        station: "KJFK",
+        hero: { icao24: "a8083c", callsign: "AAL12", altitude_ft: 28400, velocity_kts: 410, heading_deg: 248 },
+        traffic_count: 16,
+      },
+    ];
+
+    const els = {
+      proxyUrl: document.getElementById("proxyUrl"),
+      icao24: document.getElementById("icao24"),
+      station: document.getElementById("station"),
+      fetchBtn: document.getElementById("fetchBtn"),
+      loadFixtureBtn: document.getElementById("loadFixtureBtn"),
+      toggleJsonBtn: document.getElementById("toggleJsonBtn"),
+      errorBanner: document.getElementById("errorBanner"),
+      sourcePill: document.getElementById("sourcePill"),
+      cachePill: document.getElementById("cachePill"),
+      updatedPill: document.getElementById("updatedPill"),
+      scrubber: document.getElementById("scrubber"),
+      frameLabel: document.getElementById("frameLabel"),
+      playBtn: document.getElementById("playBtn"),
+      speedSelect: document.getElementById("speedSelect"),
+      jsonView: document.getElementById("jsonView"),
+      heroMeta: document.getElementById("heroMeta"),
+      heroCallsign: document.getElementById("heroCallsign"),
+      heroAlt: document.getElementById("heroAlt"),
+      heroSpeed: document.getElementById("heroSpeed"),
+      heroHeading: document.getElementById("heroHeading"),
+    };
+
+    let idx = FIXTURES.length - 1;
+    let timer = null;
+
+    function setError(msg) {
+      els.errorBanner.textContent = msg || "";
+      els.errorBanner.classList.toggle("show", Boolean(msg));
+    }
+
+    function setSourcePill(source) {
+      els.sourcePill.className = "pill";
+      if (source === "opensky-oauth2") {
+        els.sourcePill.classList.add("live");
+        els.sourcePill.textContent = "OpenSky live";
+      } else if (source === "proxy-stub") {
+        els.sourcePill.classList.add("stub");
+        els.sourcePill.textContent = "Proxy stub";
+      } else {
+        els.sourcePill.classList.add("fixture");
+        els.sourcePill.textContent = "Fixture";
+      }
+    }
+
+    function renderHero(hero, station, source, cached) {
+      const icao = (hero?.icao24 || els.icao24.value || "--").toLowerCase();
+      const stn = station || els.station.value || "--";
+      els.heroMeta.textContent = `icao24: ${icao} · station: ${stn}`;
+      els.heroCallsign.textContent = hero?.callsign ?? "--";
+      els.heroAlt.textContent = hero?.altitude_ft != null ? `${hero.altitude_ft} ft` : "--";
+      els.heroSpeed.textContent = hero?.velocity_kts != null ? `${hero.velocity_kts} kts` : "--";
+      els.heroHeading.textContent = hero?.heading_deg != null ? `${hero.heading_deg}°` : "--";
+      setSourcePill(source);
+      els.cachePill.textContent = `Cache: ${cached === true ? "hit" : cached === false ? "miss" : "n/a"}`;
+      els.updatedPill.textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+    }
+
+    function renderFixtureFrame(i) {
+      idx = Math.max(0, Math.min(FIXTURES.length - 1, i));
+      const snap = FIXTURES[idx];
+      els.scrubber.value = String(idx);
+      els.frameLabel.textContent = `${idx + 1} / ${FIXTURES.length}`;
+      els.jsonView.textContent = JSON.stringify(snap, null, 2);
+      renderHero(snap.hero, snap.station, "fixture", null);
+    }
+
+    function stopPlay() {
+      if (timer) clearInterval(timer);
+      timer = null;
+      els.playBtn.textContent = "Play";
+    }
+
+    els.loadFixtureBtn.addEventListener("click", () => {
+      stopPlay();
+      setError("");
+      renderFixtureFrame(FIXTURES.length - 1);
+    });
+
+    els.scrubber.addEventListener("input", (e) => {
+      stopPlay();
+      renderFixtureFrame(Number(e.target.value));
+    });
+
+    els.playBtn.addEventListener("click", () => {
+      if (timer) return stopPlay();
+      els.playBtn.textContent = "Pause";
+      timer = setInterval(() => {
+        renderFixtureFrame((idx + 1) % FIXTURES.length);
+      }, Number(els.speedSelect.value));
+    });
+
+    els.toggleJsonBtn.addEventListener("click", () => {
+      const hidden = els.jsonView.style.display === "none";
+      els.jsonView.style.display = hidden ? "block" : "none";
+      els.toggleJsonBtn.textContent = hidden ? "Hide JSON" : "Show JSON";
+    });
+
+    els.fetchBtn.addEventListener("click", async () => {
+      const base = els.proxyUrl.value.trim().replace(/\/+$/, "");
+      const icao = els.icao24.value.trim().toLowerCase();
+      const stn = els.station.value.trim().toUpperCase();
+      els.icao24.value = icao;
+      els.station.value = stn;
+
+      if (!/^[0-9a-f]{6}$/.test(icao)) return setError("icao24 must be 6 hex characters (e.g., a8083c).");
+      if (!/^[A-Z0-9]{4}$/.test(stn)) return setError("station must be 4 uppercase characters (e.g., KJFK).");
+
+      setError("");
+      els.fetchBtn.disabled = true;
+      els.fetchBtn.textContent = "Fetching...";
+      try {
+        const res = await fetch(`${base}/api/hero-flight?icao24=${icao}&station=${stn}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        els.jsonView.textContent = JSON.stringify(data, null, 2);
+        renderHero(data, data.station || stn, data.source || "proxy-stub", data.cached);
+      } catch (err) {
+        setError(`Fetch failed: ${err.message || err}`);
+      } finally {
+        els.fetchBtn.disabled = false;
+        els.fetchBtn.textContent = "Save & Fetch";
+      }
+    });
+
+    renderFixtureFrame(idx);
+  </script>
+</body>
 </html>
