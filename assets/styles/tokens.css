@@ -1,62 +1,91 @@
-/* Empirical — design tokens
-   Dense console palette, monospace for numbers. */
+/* Empirical — VOHS Flagship Theme Tokens */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
 :root {
-  /* surfaces */
-  --bg:        #070b14;
-  --bg-2:      #0a1020;
-  --panel:     #0d1526;
-  --panel-2:   #121d33;
-  --panel-3:   #16233d;
-  --hairline:  #1e2d4a;
+  /* Obsidian & Radar surfaces */
+  --bg:          #05070e;
+  --bg-2:        #090d1a;
+  --panel:       rgba(13, 20, 38, 0.82);
+  --panel-solid: #0d1426;
+  --panel-2:     rgba(20, 31, 58, 0.72);
+  --panel-3:     #19284d;
+  --glass-border: rgba(120, 165, 255, 0.16);
+  --hairline:    rgba(110, 150, 230, 0.14);
 
-  /* text */
-  --text:      #e6eefc;
-  --text-dim:  #a9b8d6;
-  --muted:     #8fa3c4;
-  --faint:     #5b6b88;
+  /* Typography colors */
+  --text:        #f2f6ff;
+  --text-dim:    #b7c6e6;
+  --muted:       #7f93ba;
+  --faint:       #4e6085;
 
-  /* status */
-  --ok:        #22c55e;
-  --ok-soft:   rgba(34,197,94,.14);
-  --warn:      #f59e0b;
-  --warn-soft: rgba(245,158,11,.14);
-  --err:       #ef4444;
-  --err-soft:  rgba(239,68,68,.14);
-  --info:      #38bdf8;
-  --info-soft: rgba(56,189,248,.14);
+  /* Status & Glows */
+  --ok:          #10b981;
+  --ok-soft:     rgba(16, 185, 129, 0.14);
+  --ok-glow:     rgba(16, 185, 129, 0.35);
 
-  /* accents */
-  --accent:    #38bdf8;
-  --accent-2:  #0ea5e9;
+  --warn:        #f59e0b;
+  --warn-soft:   rgba(245, 158, 11, 0.15);
+  --warn-glow:   rgba(245, 158, 11, 0.35);
 
-  /* type */
-  --font-ui:   ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --fs-xs:     11px;
-  --fs-sm:     12px;
-  --fs-md:     13px;
-  --fs-lg:     15px;
-  --fs-xl:     20px;
-  --fs-2xl:    28px;
+  --err:         #f43f5e;
+  --err-soft:    rgba(244, 63, 94, 0.15);
+  --err-glow:    rgba(244, 63, 94, 0.35);
 
-  /* spacing */
+  --info:        #38bdf8;
+  --info-soft:   rgba(56, 189, 248, 0.15);
+  --info-glow:   rgba(56, 189, 248, 0.35);
+
+  /* Accents */
+  --accent:      #38bdf8;
+  --accent-2:    #0284c7;
+  --violet:      #818cf8;
+
+  /* Airline Brand Colors */
+  --air-ey:      #c59b27; /* Etihad */
+  --air-ba:      #2e5c9a; /* British Airways */
+  --air-ek:      #d71921; /* Emirates */
+  --air-sq:      #eab308; /* Singapore */
+  --air-kl:      #00a1de; /* KLM */
+  --air-6e:      #4f46e5; /* IndiGo */
+  --air-ai:      #dc2626; /* Air India */
+  --air-sg:      #e11d48; /* SpiceJet */
+  --air-uk:      #7c3aed; /* Vistara */
+
+  /* Fonts */
+  --font-ui:     'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono:   'JetBrains Mono', ui-monospace, monospace;
+
+  --fs-xs:       11px;
+  --fs-sm:       12px;
+  --fs-md:       14px;
+  --fs-lg:       16px;
+  --fs-xl:       22px;
+  --fs-2xl:      32px;
+
+  /* Spacing & Radii */
   --sp-1: 4px;
   --sp-2: 6px;
-  --sp-3: 8px;
-  --sp-4: 12px;
-  --sp-5: 16px;
-  --sp-6: 20px;
-  --sp-7: 28px;
+  --sp-3: 10px;
+  --sp-4: 14px;
+  --sp-5: 18px;
+  --sp-6: 24px;
+  --sp-7: 32px;
 
-  /* radii */
-  --r-sm: 4px;
-  --r-md: 6px;
-  --r-lg: 10px;
+  --r-sm: 6px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
 
-  /* layout */
-  --topbar-h: 48px;
-  --bottombar-h: 28px;
-  --rail-l: 260px;
-  --rail-r: 300px;
+  /* Layout */
+  --topbar-h: 56px;
+  --bottombar-h: 30px;
+  --rail-l: 280px;
+  --rail-r: 320px;
+
+  /* Shadows */
+  --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-glow: 0 0 24px rgba(56, 189, 248, 0.18);
+
+  /* Aliases for existing rules */
+  --border: var(--hairline);
 }

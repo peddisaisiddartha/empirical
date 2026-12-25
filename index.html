@@ -96,6 +96,19 @@
           <span class="panel-title">VOHS Flight Board</span>
           <span class="panel-sub">Rajiv Gandhi Intl · HYD</span>
         </div>
+
+        <div class="vohs-toolbar">
+          <input id="vohsSearch" class="input" type="search"
+            placeholder="Search flight, city, gate… (e.g. EY353, Abu Dhabi)" />
+          <div id="vohsFilters" class="vohs-filters">
+            <button class="vohs-filter-btn active" data-filter="all" type="button">All</button>
+            <button class="vohs-filter-btn" data-filter="departures" type="button">Departures</button>
+            <button class="vohs-filter-btn" data-filter="arrivals" type="button">Arrivals</button>
+            <button class="vohs-filter-btn" data-filter="deep" type="button">Deep Intel</button>
+            <button class="vohs-filter-btn" data-filter="delayed" type="button">Delayed</button>
+          </div>
+        </div>
+
         <div id="vohsBoard" class="vohs-board"></div>
       </section>
 
@@ -107,6 +120,7 @@
           <span id="heroPhase" class="hero-phase">--</span>
         </div>
         <div id="heroMeta" class="hero-meta">icao24: -- · station: --</div>
+        <div id="heroRouteArc" class="route-arc-wrap"></div>
         <div class="hero-grid">
           <div class="stat">
             <div class="k">Altitude</div>
@@ -260,7 +274,12 @@
     </footer>
 
     <!-- FLIGHT DETAIL DRAWER -->
+    <div id="fdBackdrop" class="fd-backdrop"></div>
+
+    <!-- FLIGHT DETAIL DRAWER / BOTTOM SHEET -->
     <aside id="flightDetailDrawer" class="fd-drawer">
+      <div class="fd-grab" aria-hidden="true"></div>
+
       <div class="fd-head">
         <div>
           <div id="fdTitle" class="fd-title mono">--</div>
@@ -273,24 +292,35 @@
         </div>
       </div>
 
-      <div class="fd-section">
-        <div class="panel-title">Aircraft</div>
-        <div id="fdAircraft" class="fd-grid"></div>
+      <div id="fdTabs" class="fd-tabs" role="tablist">
+        <button class="fd-tab-btn active" data-tab="overview" type="button">Overview</button>
+        <button class="fd-tab-btn" data-tab="history" type="button">History</button>
+        <button class="fd-tab-btn" data-tab="notams" type="button">NOTAMs</button>
       </div>
 
-      <div class="fd-section">
-        <div class="panel-title">Operations History</div>
-        <div id="fdHistory" class="fd-history"></div>
+      <div class="fd-pane" data-pane="overview">
+        <div class="fd-section">
+          <div class="panel-title">Aircraft</div>
+          <div id="fdAircraft" class="fd-grid"></div>
+        </div>
+        <div class="fd-section">
+          <div class="panel-title">On-Time Performance</div>
+          <div id="fdPerf" class="fd-perf"></div>
+        </div>
       </div>
 
-      <div class="fd-section">
-        <div class="panel-title">On-Time Performance</div>
-        <div id="fdPerf" class="fd-perf"></div>
+      <div class="fd-pane hidden" data-pane="history">
+        <div class="fd-section">
+          <div class="panel-title">Operations History</div>
+          <div id="fdHistory" class="fd-history"></div>
+        </div>
       </div>
 
-      <div class="fd-section">
-        <div class="panel-title">NOTAMs</div>
-        <div id="fdNotams" class="chips"></div>
+      <div class="fd-pane hidden" data-pane="notams">
+        <div class="fd-section">
+          <div class="panel-title">NOTAMs</div>
+          <div id="fdNotams" class="chips"></div>
+        </div>
       </div>
     </aside>
 

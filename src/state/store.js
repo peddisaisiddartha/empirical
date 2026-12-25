@@ -97,7 +97,10 @@ const state = {
   // VOHS board
   vohsFlights: [],       // all flights from/to VOHS (basic + deep)
   selectedFlight: null,  // currently clicked flight object (deep or basic)
+  boardFilter: "all",    // all | departures | arrivals | deep | delayed
+  boardSearch: "",
   drawerOpen: false,
+  drawerTab: "overview", // overview | history | notams
   notamTexts: {},        // id -> { id, title, text, severity }
 };
 
@@ -132,6 +135,17 @@ function logEvent(m, level = "info") {
 
 export function loadNotamTexts(map) {
   state.notamTexts = (map && typeof map === "object") ? map : {};
+  emit();
+}
+
+
+export function setBoardFilter(filter) {
+  state.boardFilter = filter || "all";
+  emit();
+}
+
+export function setBoardSearch(q) {
+  state.boardSearch = String(q || "");
   emit();
 }
 
@@ -181,6 +195,49 @@ export function selectFrame(index) {
   logEvent(`fixture frame ${i + 1}/${state.fixtures.length}`);
 }
 
+/* ---------- VOHS T4 terminal graph + food catalog ---------- */
+
+function buildVohsTerminal(flight) {
+  const gate = flight?.gate || "B22";
+  const gateNodeId = String(gate).replace(/\s+/g, "").toUpperCase();
+
+  const nodes = [
+    { id: "SEC", label: "Security", x: 35, y: 55 },
+    { id: "WALK1", label: "Concourse", x: 145, y: 55 },
+    { id: "FOOD", label: "Food Court", x: 145, y: 130 },
+    { id: "DUTY", label: "Duty Free", x: 245, y: 130 },
+    { id: gateNodeId, label: gate, x: 255, y: 55 },
+  ];
+
+  const edges = [
+    ["SEC", "WALK1"],
+    ["WALK1", "FOOD"],
+    ["FOOD", "DUTY"],
+    ["DUTY", gateNodeId],
+    ["WALK1", gateNodeId],
+  ];
+
+  return {
+    from: "SEC",
+    to: gateNodeId,
+    minutes: 6,
+    nodes,
+    edges,
+  };
+}
+
+function vohsFoodCatalog() {
+  return [
+    { name: "Paradise Biryani", cuisine: "Hyderabadi", openUntil: "23:59", eat_minutes: 18 },
+    { name: "Blue Bottle", cuisine: "Coffee", openUntil: "23:30", eat_minutes: 8 },
+    { name: "Chaayos", cuisine: "Chai & Snacks", openUntil: "22:45", eat_minutes: 10 },
+    { name: "Haldiram's", cuisine: "Indian Sweets", openUntil: "23:00", eat_minutes: 12 },
+    { name: "Starbucks", cuisine: "Coffee", openUntil: "23:45", eat_minutes: 7 },
+    { name: "KFC", cuisine: "Fast Food", openUntil: "22:30", eat_minutes: 15 },
+  ];
+}
+
+
 /* ---------- VOHS flight selection ---------- */
 
 export function selectFlight(flightNumber) {
@@ -206,18 +263,13 @@ export function selectFlight(flightNumber) {
     : [];
 
   const gateNav = isDeep
-    ? {
-      from: "SEC",
-      to: f.gate || "B22",
-      minutes: null,
-      nodes: [],
-      edges: [],
-    }
+    ? buildVohsTerminal(f)
     : { from: null, to: null, minutes: null, nodes: [], edges: [] };
 
   set({
     selectedFlight: f,
     drawerOpen: !!f.deep,
+    drawerTab: "overview",
     hero: {
       icao24: null,
       callsign: f.flight,
@@ -247,7 +299,7 @@ export function selectFlight(flightNumber) {
     notams,
     flightTimeBounds: null,
     gateNav,
-    food: [],
+    food: isDeep ? vohsFoodCatalog() : [],
   });
 
   logEvent(`selected ${f.flight} · ${f.from} → ${f.to} · ${isDeep ? "deep" : "basic"}`);
@@ -368,6 +420,13 @@ export function setAutoSim(on) {
 export function openDrawer() {
   set({ drawerOpen: true });
 }
+
+export function setDrawerTab(tab) {
+  const allowed = ["overview", "history", "notams"];
+  state.drawerTab = allowed.includes(tab) ? tab : "overview";
+  emit();
+}
+
 
 export function closeDrawer() {
   set({ drawerOpen: false });

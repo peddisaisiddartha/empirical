@@ -17,13 +17,17 @@ import {
   toggleWatch,
   loadVohsFlights,
   loadNotamTexts,
+  setBoardFilter,
+  setBoardSearch,
   selectFlight,
   closeDrawer,
+  setDrawerTab,
 } from "./state/store.js";
 
 import { renderBadges } from "./ui/badges.js";
 import { validateInputs, renderBanner } from "./ui/banner.js";
 import { renderHeroCard } from "./ui/heroCard.js";
+import { renderRouteArc } from "./ui/routeArc.js";
 import { initReplayDeck, renderReplayDeck, loadFixtureFile } from "./ui/replayDeck.js";
 import { renderTopBar, startClock } from "./ui/topBar.js";
 import { renderTimeline } from "./ui/timeline.js";
@@ -56,7 +60,11 @@ const els = {
   statusLabel: $("statusLabel"),
   statusCounters: $("statusCounters"),
   vohsBoard: $("vohsBoard"),
+  vohsSearch: $("vohsSearch"),
+  vohsFilters: $("vohsFilters"),
   fdCloseBtn: $("fdCloseBtn"),
+  fdBackdrop: $("fdBackdrop"),
+  fdTabs: $("fdTabs"),
   flightDetailDrawer: $("flightDetailDrawer"),
   fdTitle: $("fdTitle"),
   fdRoute: $("fdRoute"),
@@ -83,6 +91,7 @@ const els = {
   heroRoute: $("heroRoute"),
   heroPhase: $("heroPhase"),
   heroMeta: $("heroMeta"),
+  heroRouteArc: $("heroRouteArc"),
   heroAlt: $("heroAlt"),
   heroSpeed: $("heroSpeed"),
   heroHeading: $("heroHeading"),
@@ -133,7 +142,11 @@ function render(state) {
   renderStatusStrip(state, els);
   renderVohsBoard(state, els);
   renderFlightDetail(state, els);
+  if (els.fdBackdrop) {
+    els.fdBackdrop.classList.toggle("show", !!state.drawerOpen && !!state.selectedFlight?.deep);
+  }
   renderHeroCard(state, els);
+  renderRouteArc(state, els);
   renderTimeline(state, els);
   renderRotation(state, els);
   renderNotamPanel(state, els);
@@ -189,7 +202,35 @@ els.scnReset.addEventListener("click", () => resetScenarios());
 initAutoSim(els);
 initShortcuts(els, els.fetchBtn);
 
+/* ---------- VOHS board search + filter pills ---------- */
+
+if (els.vohsFilters) {
+  els.vohsFilters.addEventListener("click", (e) => {
+    const btn = e.target.closest(".vohs-filter-btn");
+    if (!btn) return;
+    setBoardFilter(btn.dataset.filter || "all");
+  });
+}
+
+if (els.vohsSearch) {
+  els.vohsSearch.addEventListener("input", (e) => {
+    setBoardSearch(e.target.value);
+  });
+}
+
 // Close flight detail drawer on Esc
+
+if (els.fdBackdrop) {
+  els.fdBackdrop.addEventListener("click", () => closeDrawer());
+}
+if (els.fdTabs) {
+  els.fdTabs.addEventListener("click", (e) => {
+    const btn = e.target.closest(".fd-tab-btn");
+    if (!btn) return;
+    setDrawerTab(btn.dataset.tab || "overview");
+  });
+}
+
 if (els.fdCloseBtn) {
   els.fdCloseBtn.addEventListener("click", () => closeDrawer());
 }
