@@ -194,6 +194,12 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+if (els.fdCloseBtn) {
+  els.fdCloseBtn.addEventListener("click", () => {
+    els.flightDetailDrawer.classList.remove("show");
+  });
+}
+
 /* ---------- fetch button ---------- */
 
 els.fetchBtn.addEventListener("click", async () => {
@@ -249,6 +255,9 @@ Promise.all([
   .then(() => {
     selectFlight("EY353");
     render(getState());
+    if (window.innerWidth <= 1100) {
+      els.flightDetailDrawer.classList.remove("show");
+    }
   })
   .catch((e) => {
     console.error("[boot] load failed:", e);

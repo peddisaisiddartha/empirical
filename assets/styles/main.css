@@ -947,10 +947,17 @@ pre.json {
 @media (max-width: 1100px) {
   .fd-drawer {
     width: 100%;
+    left: 0;
+    right: 0;
     top: auto;
+    bottom: 0;
+    max-height: 75vh;
     border-left: 0;
-    border-top: 1px solid var(--hairline);
-    max-height: 60vh;
+    border-top: 1px solid var(--accent);
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    z-index: 60;
+    padding: var(--sp-4);
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.7);
   }
 }
 
