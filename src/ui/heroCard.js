@@ -73,6 +73,22 @@ export function renderHeroCard(state, els) {
   els.heroSpeed.textContent = h.velocity_kts != null ? `${h.velocity_kts} kts` : "--";
   els.heroHeading.textContent = h.heading_deg != null ? `${h.heading_deg}°` : "--";
 
+
+  // Real aircraft photo banner
+  if (els.heroPhoto) {
+    const imgUrl = f?.photo || h.photo || "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=80";
+    els.heroPhoto.innerHTML = `
+      <div class="hero-photo-card">
+        <img src="${imgUrl}" alt="${f?.aircraft?.type || cs}" loading="lazy" />
+        <div class="hero-photo-overlay">
+          <span class="mono">${f?.aircraft?.type || f?.airline || "VOHS Airspace"}</span>
+          <span class="mono dim">${f?.aircraft?.reg || from + " → " + to}</span>
+        </div>
+      </div>
+    `;
+  }
+
+
   const eta = h.eta || f?.scheduled || state.timelineComputed?.times?.gate || "--";
   els.heroEta.textContent = eta;
 }

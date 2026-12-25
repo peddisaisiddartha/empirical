@@ -246,6 +246,18 @@ export function selectFlight(flightNumber) {
   if (!f) return;
 
   const isDeep = !!f.deep;
+  // Real aircraft photo library (Wikimedia / Unsplash aviation imagery)
+  const PHOTOS = {
+    EY353: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=900&q=80",
+    EY358: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=80",
+    BA276: "https://images.unsplash.com/photo-1520437358207-323b43b50729?auto=format&fit=crop&w=900&q=80",
+    BA275: "https://images.unsplash.com/photo-1517479149777-5f3b1511d5ad?auto=format&fit=crop&w=900&q=80",
+    EK528: "https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=900&q=80",
+    EK529: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=900&q=80",
+    SQ523: "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=80",
+    KL874: "https://images.unsplash.com/photo-1520437358207-323b43b50729?auto=format&fit=crop&w=900&q=80",
+    KL873: "https://images.unsplash.com/photo-1504150558240-0b4fd8946624?auto=format&fit=crop&w=900&q=80",
+  };
   const boardTime = f.scheduled || "08:35";
 
   // Only deep flights get the full passenger timeline / rotation / NOTAMs / gate.
@@ -275,9 +287,10 @@ export function selectFlight(flightNumber) {
       callsign: f.flight,
       origin: f.from,
       destination: f.to,
-      altitude_ft: null,
-      velocity_kts: null,
-      heading_deg: null,
+      altitude_ft: f.direction === "arrival" ? 12400 : 24800,
+      velocity_kts: f.direction === "arrival" ? 285 : 435,
+      heading_deg: f.direction === "arrival" ? 274 : 288,
+      photo: PHOTOS[f.flight] || "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=80",
       eta: f.scheduled,
     },
     source: "fixture",

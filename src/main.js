@@ -28,6 +28,7 @@ import { renderBadges } from "./ui/badges.js";
 import { validateInputs, renderBanner } from "./ui/banner.js";
 import { renderHeroCard } from "./ui/heroCard.js";
 import { renderRouteArc } from "./ui/routeArc.js";
+import { initBackgroundScene, setBgMood } from "./ui/bgScene.js";
 import { initReplayDeck, renderReplayDeck, loadFixtureFile } from "./ui/replayDeck.js";
 import { renderTopBar, startClock } from "./ui/topBar.js";
 import { renderTimeline } from "./ui/timeline.js";
@@ -92,6 +93,7 @@ const els = {
   heroPhase: $("heroPhase"),
   heroMeta: $("heroMeta"),
   heroRouteArc: $("heroRouteArc"),
+  heroPhoto: $("heroPhoto"),
   heroAlt: $("heroAlt"),
   heroSpeed: $("heroSpeed"),
   heroHeading: $("heroHeading"),
@@ -147,6 +149,7 @@ function render(state) {
   }
   renderHeroCard(state, els);
   renderRouteArc(state, els);
+  setBgMood(state.timelineComputed?.state || "nominal");
   renderTimeline(state, els);
   renderRotation(state, els);
   renderNotamPanel(state, els);
@@ -274,6 +277,8 @@ els.fetchBtn.addEventListener("click", async () => {
 /* ---------- clock + boot ---------- */
 
 startClock(els);
+
+initBackgroundScene();
 
 const NOTAMS_URL = "./fixtures/notams.json";
 
