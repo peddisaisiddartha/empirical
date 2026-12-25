@@ -94,6 +94,10 @@ const state = {
   eventLog: [],      // [{t, m, level}]
   errors: 0,
   autoSim: false,    // auto-simulation toggle
+  // VOHS board
+  vohsFlights: [],       // all flights from/to VOHS (basic + deep)
+  selectedFlight: null,  // currently clicked flight object (deep or basic)
+  notamTexts: {},        // id -> { id, title, text, severity }
 };
 
 /* ---------- pub/sub ---------- */
@@ -124,6 +128,19 @@ function logEvent(m, level = "info") {
 }
 
 /* ---------- fixtures / replay ---------- */
+
+export function loadNotamTexts(map) {
+  state.notamTexts = (map && typeof map === "object") ? map : {};
+  emit();
+}
+
+
+export function loadVohsFlights(flights) {
+  state.vohsFlights = Array.isArray(flights) ? flights : [];
+  logEvent(`VOHS board loaded: ${state.vohsFlights.length} flights`);
+  emit();
+}
+
 
 export function loadFixtures(fixtures) {
   state.fixtures = Array.isArray(fixtures) ? fixtures : [];
@@ -162,6 +179,78 @@ export function selectFrame(index) {
   });
   logEvent(`fixture frame ${i + 1}/${state.fixtures.length}`);
 }
+
+/* ---------- VOHS flight selection ---------- */
+
+export function selectFlight(flightNumber) {
+  const list = state.vohsFlights || [];
+  const f = list.find((x) => x.flight === flightNumber) || null;
+  if (!f) return;
+
+  const isDeep = !!f.deep;
+  const boardTime = f.scheduled || "08:35";
+
+  // Only deep flights get the full passenger timeline / rotation / NOTAMs / gate.
+  // Basic flights show the hero card only; other panels fall back to "--".
+  const baseTimeline = isDeep ? nominalTimeline(boardTime) : nominalTimeline(boardTime);
+  const computed = computeTimeline(baseTimeline);
+
+  const notams = isDeep && Array.isArray(f.notams)
+    ? f.notams.map((id) => ({
+      id,
+      radius_nm: null,
+      label: state.notamTexts?.[id]?.title || "",
+      intersect: false,
+    }))
+    : [];
+
+  const gateNav = isDeep
+    ? {
+      from: "SEC",
+      to: f.gate || "B22",
+      minutes: null,
+      nodes: [],
+      edges: [],
+    }
+    : { from: null, to: null, minutes: null, nodes: [], edges: [] };
+
+  set({
+    selectedFlight: f,
+    hero: {
+      icao24: null,
+      callsign: f.flight,
+      origin: f.from,
+      destination: f.to,
+      altitude_ft: null,
+      velocity_kts: null,
+      heading_deg: null,
+      eta: f.scheduled,
+    },
+    source: "fixture",
+    cached: null,
+    updatedAt: new Date().toISOString(),
+    timeline: baseTimeline,
+    timelineComputed: computed,
+    rotation: isDeep
+      ? {
+        inbound: f.direction === "arrival" ? `${f.airline} ${f.flight} · ${f.from} → ${f.to}` : `${f.from} → ${f.to}`,
+        turnaround: isDeep && f.turnaround_history_min
+          ? `${f.turnaround_history_min.join(" / ")} min`
+          : "--",
+        outbound: isDeep && f.taxi_history_min
+          ? `taxi ${f.taxi_history_min.join(" / ")} min`
+          : "--",
+      }
+      : { inbound: "--", turnaround: "--", outbound: "--" },
+    notams,
+    flightTimeBounds: null,
+    gateNav,
+    food: [],
+  });
+
+  logEvent(`selected ${f.flight} · ${f.from} → ${f.to} · ${isDeep ? "deep" : "basic"}`);
+}
+
 
 export function advanceFrame() {
   if (!state.fixtures.length) return;
@@ -273,6 +362,11 @@ export function setAutoSim(on) {
 }
 
 /* ---------- computed helper (read by UI) ---------- */
+
+export function isDeepSelected() {
+  return !!(state.selectedFlight && state.selectedFlight.deep);
+}
+
 
 export function getTimelineComputed() {
   return state.timelineComputed || computeTimeline(state.timeline);

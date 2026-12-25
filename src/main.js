@@ -15,9 +15,11 @@ import {
   applyNotamReroute,
   resetScenarios,
   toggleWatch,
+  loadVohsFlights,
+  loadNotamTexts,
 } from "./state/store.js";
 
-import { renderBadges }   from "./ui/badges.js";
+import { renderBadges } from "./ui/badges.js";
 import { validateInputs, renderBanner } from "./ui/banner.js";
 import { renderHeroCard } from "./ui/heroCard.js";
 import { initReplayDeck, renderReplayDeck, loadFixtureFile } from "./ui/replayDeck.js";
@@ -25,10 +27,12 @@ import { renderTopBar, startClock } from "./ui/topBar.js";
 import { renderTimeline } from "./ui/timeline.js";
 import { renderRotation } from "./ui/rotation.js";
 import { renderNotamPanel } from "./ui/notamPanel.js";
-import { renderGateNav }   from "./ui/gateNav.js";
-import { renderFoodRow }   from "./ui/foodRow.js";
-import { renderEventLog }  from "./ui/eventLog.js";
+import { renderGateNav } from "./ui/gateNav.js";
+import { renderFoodRow } from "./ui/foodRow.js";
+import { renderEventLog } from "./ui/eventLog.js";
 import { renderStatusStrip } from "./ui/statusStrip.js";
+import { renderVohsBoard } from "./ui/vohsBoard.js";
+import { renderFlightDetail } from "./ui/flightDetail.js";
 import { initAutoSim, renderAutoSim } from "./ui/autoSim.js";
 import { initShortcuts } from "./ui/shortcuts.js";
 
@@ -38,72 +42,80 @@ const $ = (id) => document.getElementById(id);
 
 const els = {
   // top bar
-  tickerTrack:  $("tickerTrack"),
-  clock:        $("clock"),
-  sourcePill:   $("sourcePill"),
-  cachePill:    $("cachePill"),
-  updatedPill:  $("updatedPill"),
+  tickerTrack: $("tickerTrack"),
+  clock: $("clock"),
+  sourcePill: $("sourcePill"),
+  cachePill: $("cachePill"),
+  updatedPill: $("updatedPill"),
 
   // status strip
-  statusStrip:    $("statusStrip"),
-  statusDot:      $("statusDot"),
-  statusLabel:    $("statusLabel"),
+  statusStrip: $("statusStrip"),
+  statusDot: $("statusDot"),
+  statusLabel: $("statusLabel"),
   statusCounters: $("statusCounters"),
+  vohsBoard: $("vohsBoard"),
+  flightDetailDrawer: $("flightDetailDrawer"),
+  fdTitle: $("fdTitle"),
+  fdRoute: $("fdRoute"),
+  fdAircraft: $("fdAircraft"),
+  fdHistory: $("fdHistory"),
+  fdPerf: $("fdPerf"),
+  fdNotams: $("fdNotams"),
 
   // left rail
-  proxyUrl:     $("proxyUrl"),
-  icao24:       $("icao24"),
-  station:      $("station"),
-  fetchBtn:     $("fetchBtn"),
-  errorBanner:  $("errorBanner"),
+  proxyUrl: $("proxyUrl"),
+  icao24: $("icao24"),
+  station: $("station"),
+  fetchBtn: $("fetchBtn"),
+  errorBanner: $("errorBanner"),
   watchlistChips: $("watchlistChips"),
-  scnDelay:     $("scnDelay"),
-  scnSecurity:  $("scnSecurity"),
-  scnNotam:     $("scnNotam"),
-  scnReset:     $("scnReset"),
+  scnDelay: $("scnDelay"),
+  scnSecurity: $("scnSecurity"),
+  scnNotam: $("scnNotam"),
+  scnReset: $("scnReset"),
   autoSimToggle: $("autoSimToggle"),
 
   // stage
   heroCallsign: $("heroCallsign"),
-  heroRoute:    $("heroRoute"),
-  heroPhase:    $("heroPhase"),
-  heroMeta:     $("heroMeta"),
-  heroAlt:      $("heroAlt"),
-  heroSpeed:    $("heroSpeed"),
-  heroHeading:  $("heroHeading"),
-  heroEta:      $("heroEta"),
+  heroRoute: $("heroRoute"),
+  heroPhase: $("heroPhase"),
+  heroMeta: $("heroMeta"),
+  heroAlt: $("heroAlt"),
+  heroSpeed: $("heroSpeed"),
+  heroHeading: $("heroHeading"),
+  heroEta: $("heroEta"),
 
   timelineState: $("timelineState"),
-  timelineRail:  $("timelineRail"),
+  timelineRail: $("timelineRail"),
 
-  rotIn:        $("rotIn"),
-  rotTurn:      $("rotTurn"),
-  rotOut:       $("rotOut"),
+  rotIn: $("rotIn"),
+  rotTurn: $("rotTurn"),
+  rotOut: $("rotOut"),
 
-  notamCount:   $("notamCount"),
-  notamPanel:   $("notamPanel"),
+  notamCount: $("notamCount"),
+  notamPanel: $("notamPanel"),
 
-  gateNav:      $("gateNav"),
+  gateNav: $("gateNav"),
   gateRouteLabel: $("gateRouteLabel"),
 
-  foodRow:      $("foodRow"),
-  foodState:    $("foodState"),
+  foodRow: $("foodRow"),
+  foodState: $("foodState"),
 
   // right rail
   loadFixtureBtn: $("loadFixtureBtn"),
-  toggleJsonBtn:  $("toggleJsonBtn"),
-  scrubber:       $("scrubber"),
-  frameLabel:     $("frameLabel"),
-  playBtn:        $("playBtn"),
-  speedSelect:    $("speedSelect"),
-  jsonView:       $("jsonView"),
-  eventLog:       $("eventLog"),
+  toggleJsonBtn: $("toggleJsonBtn"),
+  scrubber: $("scrubber"),
+  frameLabel: $("frameLabel"),
+  playBtn: $("playBtn"),
+  speedSelect: $("speedSelect"),
+  jsonView: $("jsonView"),
+  eventLog: $("eventLog"),
 
   // bottom bar
-  bbSource:     $("bbSource"),
-  bbLastGood:   $("bbLastGood"),
-  bbErrors:     $("bbErrors"),
-  bbStation:    $("bbStation"),
+  bbSource: $("bbSource"),
+  bbLastGood: $("bbLastGood"),
+  bbErrors: $("bbErrors"),
+  bbStation: $("bbStation"),
 
   // overlay
   shortcutsOverlay: $("shortcutsOverlay"),
@@ -116,6 +128,8 @@ function render(state) {
   renderBanner(state, els);
   renderTopBar(state, els);
   renderStatusStrip(state, els);
+  renderVohsBoard(state, els);
+  renderFlightDetail(state, els);
   renderHeroCard(state, els);
   renderTimeline(state, els);
   renderRotation(state, els);
@@ -172,6 +186,13 @@ els.scnReset.addEventListener("click", () => resetScenarios());
 initAutoSim(els);
 initShortcuts(els, els.fetchBtn);
 
+// Close flight detail drawer on Esc
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    els.flightDetailDrawer.classList.remove("show");
+  }
+});
+
 /* ---------- fetch button ---------- */
 
 els.fetchBtn.addEventListener("click", async () => {
@@ -209,9 +230,23 @@ els.fetchBtn.addEventListener("click", async () => {
 
 startClock(els);
 
-loadFixtureFile(FIXTURE_URL)
+const NOTAMS_URL = "./fixtures/notams.json";
+
+const VOHS_URL = "./fixtures/vohs-flights.json";
+
+Promise.all([
+  loadFixtureFile(FIXTURE_URL),
+  fetch(VOHS_URL).then((r) => {
+    if (!r.ok) throw new Error(`VOHS HTTP ${r.status}`);
+    return r.json();
+  }).then((data) => loadVohsFlights(data.flights || [])),
+  fetch(NOTAMS_URL).then((r) => {
+    if (!r.ok) throw new Error(`NOTAM HTTP ${r.status}`);
+    return r.json();
+  }).then((data) => loadNotamTexts(data.notams || {})),
+])
   .then(() => render(getState()))
   .catch((e) => {
-    console.error("[boot] fixture load failed:", e);
+    console.error("[boot] load failed:", e);
     render(getState());
   });

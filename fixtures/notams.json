@@ -1,0 +1,16 @@
+{
+  "notams": {
+    "A3558/26": {
+      "id": "A3558/26",
+      "title": "TWY B closure",
+      "text": "TWY B between B5 and B7 closed due to maintenance. Aircraft to use TWY C. Valid 15 JAN 2026 0000Z – 20 MAR 2026 2359Z.",
+      "severity": "warn"
+    },
+    "A3475/26": {
+      "id": "A3475/26",
+      "title": "Apron works",
+      "text": "Apron stand C32–C38 reduced clearances due to works. Follow marshaller instructions. Valid 20 DEC 2025 0600Z – 10 JAN 2026 1800Z.",
+      "severity": "warn"
+    }
+  }
+}

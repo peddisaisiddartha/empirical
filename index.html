@@ -89,6 +89,17 @@
     <main id="stage">
 
       <!-- HERO STRIP -->
+
+      <!-- VOHS FLIGHT BOARD -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="panel-title">VOHS Flight Board</span>
+          <span class="panel-sub">Rajiv Gandhi Intl · HYD</span>
+        </div>
+        <div id="vohsBoard" class="vohs-board"></div>
+      </section>
+
+
       <section class="hero-strip" id="heroStrip">
         <div class="hero-top">
           <span id="heroCallsign" class="hero-callsign">--</span>
@@ -247,6 +258,38 @@
       <span class="grow"></span>
       <span>EMPIRICAL · <span id="bbStation">KJFK</span></span>
     </footer>
+
+    <!-- FLIGHT DETAIL DRAWER -->
+    <aside id="flightDetailDrawer" class="fd-drawer">
+      <div class="fd-head">
+        <div>
+          <div id="fdTitle" class="fd-title mono">--</div>
+          <div id="fdRoute" class="fd-route mono">--</div>
+        </div>
+        <span class="pill live">DEEP DATA</span>
+      </div>
+
+      <div class="fd-section">
+        <div class="panel-title">Aircraft</div>
+        <div id="fdAircraft" class="fd-grid"></div>
+      </div>
+
+      <div class="fd-section">
+        <div class="panel-title">Operations History</div>
+        <div id="fdHistory" class="fd-history"></div>
+      </div>
+
+      <div class="fd-section">
+        <div class="panel-title">On-Time Performance</div>
+        <div id="fdPerf" class="fd-perf"></div>
+      </div>
+
+      <div class="fd-section">
+        <div class="panel-title">NOTAMs</div>
+        <div id="fdNotams" class="chips"></div>
+      </div>
+    </aside>
+
 
     <div id="shortcutsOverlay" class="overlay"></div>
 
