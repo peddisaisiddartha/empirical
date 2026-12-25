@@ -17,6 +17,7 @@ import {
   toggleWatch,
   loadVohsFlights,
   loadNotamTexts,
+  selectFlight,
 } from "./state/store.js";
 
 import { renderBadges } from "./ui/badges.js";
@@ -245,7 +246,10 @@ Promise.all([
     return r.json();
   }).then((data) => loadNotamTexts(data.notams || {})),
 ])
-  .then(() => render(getState()))
+  .then(() => {
+    selectFlight("EY353");
+    render(getState());
+  })
   .catch((e) => {
     console.error("[boot] load failed:", e);
     render(getState());

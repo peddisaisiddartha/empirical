@@ -41,6 +41,67 @@ select {
   height: 100vh;
 }
 
+@media (max-width: 1100px) {
+
+  html,
+  body {
+    height: auto;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  #app {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+  }
+
+  #topbar {
+    order: 1;
+    flex-wrap: wrap;
+    height: auto;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  #statusStrip {
+    order: 2;
+    min-height: 28px;
+    padding: 4px 12px;
+    flex-wrap: wrap;
+  }
+
+  #stage {
+    order: 3;
+    overflow: visible;
+    padding: 12px;
+  }
+
+  #leftrail {
+    order: 4;
+    overflow: visible;
+    border-right: 0;
+    border-top: 1px solid var(--hairline);
+    padding: 12px;
+  }
+
+  #rightrail {
+    order: 5;
+    overflow: visible;
+    border-left: 0;
+    border-top: 1px solid var(--hairline);
+    padding: 12px;
+  }
+
+  #bottombar {
+    order: 6;
+    height: auto;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+  }
+}
+
 #topbar {
   grid-area: top;
 }
@@ -487,6 +548,22 @@ select.input {
   color: var(--text);
 }
 
+@media (max-width: 640px) {
+  .timeline {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--sp-3) 0;
+  }
+
+  .timeline::before {
+    display: none;
+  }
+
+  .tl-node {
+    align-items: center;
+    justify-items: center;
+  }
+}
+
 /* ---------- event log ---------- */
 
 .evt {
@@ -634,13 +711,67 @@ pre.json {
 
 .vohs-row {
   display: grid;
-  grid-template-columns: 70px 90px 60px 50px 80px 60px;
-  gap: var(--sp-2);
+  grid-template-columns: 64px 1fr 48px 42px 68px auto;
+  gap: 6px;
   align-items: center;
-  padding: 5px 6px;
+  padding: 7px 6px;
+  border-bottom: 1px solid rgba(30, 45, 74, .5);
   border-radius: var(--r-sm);
   cursor: pointer;
   font-size: var(--fs-sm);
+}
+
+@media (max-width: 720px) {
+  .vohs-board {
+    max-height: 300px;
+  }
+
+  .vohs-row {
+    grid-template-columns: 58px 1fr 44px 64px;
+    grid-template-areas:
+      "flight dir time status"
+      "flight gate badge badge";
+    row-gap: 2px;
+    column-gap: 6px;
+    padding: 7px 4px;
+  }
+
+  .vohs-flight {
+    grid-area: flight;
+  }
+
+  .vohs-dir {
+    grid-area: dir;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .vohs-time {
+    grid-area: time;
+  }
+
+  .vohs-gate {
+    grid-area: gate;
+    font-size: 11px;
+  }
+
+  .vohs-gate::before {
+    content: "Gate ";
+    color: var(--faint);
+  }
+
+  .vohs-status {
+    grid-area: status;
+    text-align: right;
+    font-size: 10px;
+  }
+
+  .vohs-badge {
+    grid-area: badge;
+    display: block;
+    text-align: right;
+  }
 }
 
 .vohs-row:hover {
@@ -941,6 +1072,14 @@ pre.json {
 .status-counters {
   margin-left: auto;
   color: var(--faint);
+}
+
+@media (max-width: 720px) {
+  .status-counters {
+    margin-left: 0;
+    width: 100%;
+    font-size: 10px;
+  }
 }
 
 .pulse-dot {
