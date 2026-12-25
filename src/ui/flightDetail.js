@@ -32,7 +32,7 @@ export function renderFlightDetail(state, els) {
   const f = state.selectedFlight;
   const drawer = els.flightDetailDrawer;
 
-  if (!f || !f.deep) {
+  if (!f || !f.deep || !state.drawerOpen) {
     drawer.classList.remove("show");
     return;
   }

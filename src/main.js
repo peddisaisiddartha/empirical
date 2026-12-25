@@ -18,6 +18,7 @@ import {
   loadVohsFlights,
   loadNotamTexts,
   selectFlight,
+  closeDrawer,
 } from "./state/store.js";
 
 import { renderBadges } from "./ui/badges.js";
@@ -55,6 +56,7 @@ const els = {
   statusLabel: $("statusLabel"),
   statusCounters: $("statusCounters"),
   vohsBoard: $("vohsBoard"),
+  fdCloseBtn: $("fdCloseBtn"),
   flightDetailDrawer: $("flightDetailDrawer"),
   fdTitle: $("fdTitle"),
   fdRoute: $("fdRoute"),
@@ -188,17 +190,12 @@ initAutoSim(els);
 initShortcuts(els, els.fetchBtn);
 
 // Close flight detail drawer on Esc
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") {
-    els.flightDetailDrawer.classList.remove("show");
-  }
-});
-
 if (els.fdCloseBtn) {
-  els.fdCloseBtn.addEventListener("click", () => {
-    els.flightDetailDrawer.classList.remove("show");
-  });
+  els.fdCloseBtn.addEventListener("click", () => closeDrawer());
 }
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeDrawer();
+});
 
 /* ---------- fetch button ---------- */
 
@@ -256,7 +253,7 @@ Promise.all([
     selectFlight("EY353");
     render(getState());
     if (window.innerWidth <= 1100) {
-      els.flightDetailDrawer.classList.remove("show");
+      closeDrawer();
     }
   })
   .catch((e) => {

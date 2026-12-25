@@ -97,6 +97,7 @@ const state = {
   // VOHS board
   vohsFlights: [],       // all flights from/to VOHS (basic + deep)
   selectedFlight: null,  // currently clicked flight object (deep or basic)
+  drawerOpen: false,
   notamTexts: {},        // id -> { id, title, text, severity }
 };
 
@@ -216,6 +217,7 @@ export function selectFlight(flightNumber) {
 
   set({
     selectedFlight: f,
+    drawerOpen: !!f.deep,
     hero: {
       icao24: null,
       callsign: f.flight,
@@ -362,6 +364,15 @@ export function setAutoSim(on) {
 }
 
 /* ---------- computed helper (read by UI) ---------- */
+
+export function openDrawer() {
+  set({ drawerOpen: true });
+}
+
+export function closeDrawer() {
+  set({ drawerOpen: false });
+}
+
 
 export function isDeepSelected() {
   return !!(state.selectedFlight && state.selectedFlight.deep);
