@@ -3,62 +3,65 @@
 // Coordinate space: 1000 x 560 (scales responsively via SVG viewBox).
 
 export const VOHS_ZONES = [
-  { id: "curb",    label: "Departures Curb",   x: 20,  y: 210, w: 110, h: 120, color: "rgba(56,189,248,0.08)" },
-  { id: "checkin", label: "Check-in Hall",     x: 150, y: 170, w: 190, h: 200, color: "rgba(129,140,248,0.08)" },
-  { id: "sec",     label: "Security",          x: 360, y: 185, w: 115, h: 170, color: "rgba(245,158,11,0.09)" },
-  { id: "atrium",  label: "Central Concourse", x: 495, y: 195, w: 130, h: 150, color: "rgba(16,185,129,0.08)" },
-  { id: "pierA",   label: "Domestic Pier A",   x: 650, y: 40,  w: 310, h: 130, color: "rgba(56,189,248,0.06)" },
-  { id: "pierB",   label: "Intl Pier B",       x: 650, y: 215, w: 310, h: 130, color: "rgba(129,140,248,0.07)" },
-  { id: "pierC",   label: "Intl Pier C",       x: 650, y: 390, w: 310, h: 130, color: "rgba(16,185,129,0.07)" },
+  { id: "curb", label: "Departures Curb", x: 20, y: 210, w: 110, h: 120, color: "rgba(56,189,248,0.08)" },
+  { id: "checkin", label: "Check-in Hall", x: 150, y: 170, w: 190, h: 200, color: "rgba(129,140,248,0.08)" },
+  { id: "sec", label: "Security", x: 360, y: 185, w: 115, h: 170, color: "rgba(245,158,11,0.09)" },
+  { id: "atrium", label: "Central Concourse", x: 495, y: 195, w: 130, h: 150, color: "rgba(16,185,129,0.08)" },
+  { id: "pierA", label: "Domestic Pier A", x: 650, y: 40, w: 310, h: 130, color: "rgba(56,189,248,0.06)" },
+  { id: "pierB", label: "Intl Pier B", x: 650, y: 215, w: 310, h: 130, color: "rgba(129,140,248,0.07)" },
+  { id: "pierC", label: "Intl Pier C", x: 650, y: 390, w: 310, h: 130, color: "rgba(16,185,129,0.07)" },
 ];
 
 export const VOHS_NODES = {
   // Departures curb
-  CURB_W:      { id: "CURB_W",      label: "Curb West",       sub: "Drop-off",        x: 65,  y: 245, type: "entry" },
-  CURB_E:      { id: "CURB_E",      label: "Curb East",       sub: "Drop-off",        x: 65,  y: 305, type: "entry" },
+  CURB_W: { id: "CURB_W", label: "Curb West", sub: "Drop-off", x: 65, y: 245, type: "entry" },
+  CURB_E: { id: "CURB_E", label: "Curb East", sub: "Drop-off", x: 65, y: 305, type: "entry" },
 
   // Check-in & Bag Drop
-  CHK_A:       { id: "CHK_A",       label: "Check-in A",      sub: "Rows A–B",        x: 195, y: 205, type: "checkin" },
-  BAG_DROP:    { id: "BAG_DROP",    label: "Bag Drop",        sub: "Self / Counter",  x: 205, y: 265, type: "bagdrop" },
-  CHK_C:       { id: "CHK_C",       label: "Check-in C",      sub: "Intl counters",   x: 195, y: 325, type: "checkin" },
-  BUGGY_DESK:  { id: "BUGGY_DESK",  label: "Buggy Desk",      sub: "Assistance",      x: 285, y: 320, type: "amenity" },
+  CHK_A: { id: "CHK_A", label: "Check-in A", sub: "Rows A–B", x: 195, y: 205, type: "checkin" },
+  BAG_DROP: { id: "BAG_DROP", label: "Bag Drop", sub: "Self / Counter", x: 205, y: 265, type: "bagdrop" },
+  CHK_C: { id: "CHK_C", label: "Check-in C", sub: "Intl counters", x: 195, y: 325, type: "checkin" },
+  BUGGY_DESK: { id: "BUGGY_DESK", label: "Buggy Desk", sub: "Assistance", x: 285, y: 320, type: "amenity" },
 
   // Security
-  SEC_GEN:     { id: "SEC_GEN",     label: "Security General",sub: "Main lane",       x: 415, y: 240, type: "security" },
-  SEC_FAST:    { id: "SEC_FAST",    label: "Fast Track",      sub: "Premium / DigiYatra", x: 415, y: 305, type: "security" },
+  SEC_GEN: { id: "SEC_GEN", label: "Security General", sub: "Main lane", x: 415, y: 240, type: "security" },
+  SEC_FAST: { id: "SEC_FAST", label: "Fast Track", sub: "Premium / DigiYatra", x: 415, y: 305, type: "security" },
 
   // Atrium & Amenities
-  ATRIUM:      { id: "ATRIUM",      label: "Atrium",          sub: "Duty Free",       x: 545, y: 265, type: "hub" },
-  FOOD_COURT:  { id: "FOOD_COURT",  label: "Food Court",      sub: "Biryani · Coffee",x: 545, y: 195, type: "food" },
-  LOUNGE_PLAZA:{ id: "LOUNGE_PLAZA",label: "Plaza Premium",   sub: "Lounge",          x: 545, y: 340, type: "lounge" },
-  RESTROOM_1:  { id: "RESTROOM_1",  label: "Restrooms",       sub: "Near Atrium",     x: 485, y: 335, type: "restroom" },
-  WATER_1:     { id: "WATER_1",     label: "Water Point",     sub: "Refill",          x: 485, y: 200, type: "amenity" },
+  ATRIUM: { id: "ATRIUM", label: "Atrium", sub: "Duty Free", x: 545, y: 265, type: "hub" },
+  FOOD_COURT: { id: "FOOD_COURT", label: "Food Court", sub: "Biryani · Coffee", x: 545, y: 195, type: "food" },
+  LOUNGE_PLAZA: { id: "LOUNGE_PLAZA", label: "Plaza Premium", sub: "Lounge", x: 545, y: 340, type: "lounge" },
+  RESTROOM_1: { id: "RESTROOM_1", label: "Restrooms", sub: "Near Atrium · Open 24h", x: 485, y: 335, type: "restroom", hours: "24h", open: true },
+  RESTROOM_2: { id: "RESTROOM_2", label: "Restrooms B", sub: "Pier B · Open 24h", x: 685, y: 200, type: "restroom", hours: "24h", open: true },
+  RESTROOM_3: { id: "RESTROOM_3", label: "Restrooms C", sub: "Pier C · Open 24h", x: 685, y: 400, type: "restroom", hours: "24h", open: true },
+  WATER_1: { id: "WATER_1", label: "Water Point", sub: "Refill · Atrium", x: 485, y: 200, type: "amenity", hours: "24h", open: true },
+  WATER_2: { id: "WATER_2", label: "Water Point B", sub: "Refill · Pier B", x: 745, y: 250, type: "amenity", hours: "24h", open: true },
 
   // Pier A (Domestic)
-  A_JUNCTION:  { id: "A_JUNCTION",  label: "Pier A Split",    sub: "Domestic",        x: 710, y: 108, type: "junction" },
-  A05:         { id: "A05",         label: "Gate A05",        sub: "Domestic",        x: 815, y: 70,  type: "gate" },
-  A09:         { id: "A09",         label: "Gate A09",        sub: "Domestic",        x: 865, y: 70,  type: "gate" },
-  A12:         { id: "A12",         label: "Gate A12",        sub: "Domestic",        x: 915, y: 70,  type: "gate" },
-  A13:         { id: "A13",         label: "Gate A13",        sub: "Domestic",        x: 815, y: 135, type: "gate" },
-  A14:         { id: "A14",         label: "Gate A14",        sub: "Domestic",        x: 865, y: 135, type: "gate" },
-  A15:         { id: "A15",         label: "Gate A15",        sub: "Domestic",        x: 915, y: 135, type: "gate" },
-  A21:         { id: "A21",         label: "Gate A21",        sub: "Domestic",        x: 935, y: 108, type: "gate" },
+  A_JUNCTION: { id: "A_JUNCTION", label: "Pier A Split", sub: "Domestic", x: 710, y: 108, type: "junction" },
+  A05: { id: "A05", label: "Gate A05", sub: "Domestic", x: 815, y: 70, type: "gate" },
+  A09: { id: "A09", label: "Gate A09", sub: "Domestic", x: 865, y: 70, type: "gate" },
+  A12: { id: "A12", label: "Gate A12", sub: "Domestic", x: 915, y: 70, type: "gate" },
+  A13: { id: "A13", label: "Gate A13", sub: "Domestic", x: 815, y: 135, type: "gate" },
+  A14: { id: "A14", label: "Gate A14", sub: "Domestic", x: 865, y: 135, type: "gate" },
+  A15: { id: "A15", label: "Gate A15", sub: "Domestic", x: 915, y: 135, type: "gate" },
+  A21: { id: "A21", label: "Gate A21", sub: "Domestic", x: 935, y: 108, type: "gate" },
 
   // Pier B (International)
-  B_JUNCTION:  { id: "B_JUNCTION",  label: "Pier B Split",    sub: "International",   x: 710, y: 280, type: "junction" },
-  B19:         { id: "B19",         label: "Gate B19",        sub: "Intl · KLM/British", x: 815, y: 240, type: "gate" },
-  B22:         { id: "B22",         label: "Gate B22",        sub: "Intl · BA276",    x: 865, y: 240, type: "gate" },
-  GATE_29:     { id: "GATE_29",     label: "Gate 29",         sub: "Intl · EY353/358",x: 915, y: 240, type: "gate" },
-  B26:         { id: "B26",         label: "Gate 27B",        sub: "Intl",            x: 815, y: 305, type: "gate" },
-  B28:         { id: "B28",         label: "Gate B28",        sub: "Intl",            x: 875, y: 305, type: "gate" },
-  B31:         { id: "B31",         label: "Gate B31",        sub: "Intl",            x: 935, y: 305, type: "gate" },
+  B_JUNCTION: { id: "B_JUNCTION", label: "Pier B Split", sub: "International", x: 710, y: 280, type: "junction" },
+  B19: { id: "B19", label: "Gate B19", sub: "Intl · KLM/British", x: 815, y: 240, type: "gate" },
+  B22: { id: "B22", label: "Gate B22", sub: "Intl · BA276", x: 865, y: 240, type: "gate" },
+  GATE_29: { id: "GATE_29", label: "Gate 29", sub: "Intl · EY353/358", x: 915, y: 240, type: "gate" },
+  B26: { id: "B26", label: "Gate 27B", sub: "Intl", x: 815, y: 305, type: "gate" },
+  B28: { id: "B28", label: "Gate B28", sub: "Intl", x: 875, y: 305, type: "gate" },
+  B31: { id: "B31", label: "Gate B31", sub: "Intl", x: 935, y: 305, type: "gate" },
 
   // Pier C (International widebody)
-  C_JUNCTION:  { id: "C_JUNCTION",  label: "Pier C Split",    sub: "Widebody",        x: 710, y: 455, type: "junction" },
-  C32:         { id: "C32",         label: "Gate C32",        sub: "Intl · SQ523",    x: 825, y: 425, type: "gate" },
-  C38:         { id: "C38",         label: "Gate C38",        sub: "Intl · EK528/529",x: 895, y: 425, type: "gate" },
-  C34:         { id: "C34",         label: "Gate C34",        sub: "Intl",            x: 825, y: 485, type: "gate" },
-  C40:         { id: "C40",         label: "Gate C40",        sub: "Intl",            x: 895, y: 485, type: "gate" },
+  C_JUNCTION: { id: "C_JUNCTION", label: "Pier C Split", sub: "Widebody", x: 710, y: 455, type: "junction" },
+  C32: { id: "C32", label: "Gate C32", sub: "Intl · SQ523", x: 825, y: 425, type: "gate" },
+  C38: { id: "C38", label: "Gate C38", sub: "Intl · EK528/529", x: 895, y: 425, type: "gate" },
+  C34: { id: "C34", label: "Gate C34", sub: "Intl", x: 825, y: 485, type: "gate" },
+  C40: { id: "C40", label: "Gate C40", sub: "Intl", x: 895, y: 485, type: "gate" },
 };
 
 // Directed/bidirectional edges with walking minutes, meters, accessibility & turn instructions.
@@ -83,6 +86,14 @@ export const VOHS_EDGES = [
   { from: "SEC_FAST", to: "RESTROOM_1", minutes: 1.5, meters: 85, accessible: true, ins: "Clear Fast Track; restrooms on right", rev: "Return to Fast Track exit" },
 
   { from: "WATER_1", to: "FOOD_COURT", minutes: 1, meters: 50, accessible: true, ins: "Enter Food Court near Atrium", rev: "Walk toward Water Point" },
+  { from: "RESTROOM_1", to: "RESTROOM_2", minutes: 2.2, meters: 140, accessible: true, ins: "Walk along corridor toward Pier B Restrooms", rev: "Return to Atrium Restrooms" },
+  { from: "RESTROOM_1", to: "RESTROOM_3", minutes: 2.8, meters: 175, accessible: true, ins: "Follow signs south to Pier C Restrooms", rev: "Return to Atrium Restrooms" },
+  { from: "WATER_1", to: "WATER_2", minutes: 2.4, meters: 150, accessible: true, ins: "Walk to Pier B Water Point", rev: "Return to Atrium Water Point" },
+  { from: "ATRIUM", to: "RESTROOM_2", minutes: 2, meters: 125, accessible: true, ins: "Head toward Pier B Restrooms", rev: "Return to Atrium" },
+  { from: "ATRIUM", to: "RESTROOM_3", minutes: 2.6, meters: 165, accessible: true, ins: "Head toward Pier C Restrooms", rev: "Return to Atrium" },
+  { from: "B_JUNCTION", to: "RESTROOM_2", minutes: 1, meters: 60, accessible: true, ins: "Restrooms on right near Pier B", rev: "Return to Pier B Split" },
+  { from: "B_JUNCTION", to: "WATER_2", minutes: 1, meters: 55, accessible: true, ins: "Water refill station on Pier B", rev: "Return to Pier B Split" },
+  { from: "C_JUNCTION", to: "RESTROOM_3", minutes: 1.2, meters: 70, accessible: true, ins: "Restrooms on Pier C corridor", rev: "Return to Pier C Split" },
   { from: "SEC_GEN", to: "ATRIUM", minutes: 2, meters: 110, accessible: true, ins: "Enter Central Atrium past Duty Free", rev: "Head to Security exit" },
   { from: "SEC_FAST", to: "LOUNGE_PLAZA", minutes: 2, meters: 95, accessible: true, ins: "Walk to Plaza Premium Lounge entrance", rev: "Exit Lounge toward security" },
   { from: "RESTROOM_1", to: "LOUNGE_PLAZA", minutes: 1, meters: 45, accessible: true, ins: "Continue to Plaza Premium Lounge", rev: "Walk to Restrooms" },

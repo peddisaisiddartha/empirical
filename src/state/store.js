@@ -311,6 +311,7 @@ const state = {
   navDest: "B22",
   navMode: "fastest", // fastest | step_free | via_lounge | via_food | buggy
   navRoute: null,
+  nearestAmenities: null,
   boardingPass: null, // { flight, gate, seat, boardingTime, passenger, photoPreview, rawText, matchedFlight }
   boardingPassStatus: "idle", // idle | scanning | parsed | error
   boardingPassMessage: "",
@@ -572,6 +573,7 @@ export function setNavOrigin(originId) {
   state.navOrigin = originId;
   state.navRoute = computeTerminalRoute(state.navOrigin, state.navDest, state.navMode);
   logEvent(`terminal origin: ${VOHS_NODES[originId].label}`);
+  state.nearestAmenities = computeNearestAmenities(state.navOrigin);
   emit();
 }
 
@@ -672,6 +674,7 @@ export function applyBoardingPassData(parsed, photoPreview = null) {
     state.navDest = destNode;
     state.navRoute = computeTerminalRoute(state.navOrigin, state.navDest, state.navMode);
   } else {
+    state.nearestAmenities = computeNearestAmenities(state.navOrigin);
     emit();
   }
 
@@ -732,6 +735,43 @@ export function loadDemoBoardingPass() {
     "BOARDING PASS\nPASSENGER: AARAV SHARMA\nFLIGHT: EY353\nFROM: VOHS HYD\nTO: OMAA AUH\nGATE: 29\nSEAT: 18A\nBOARDING: 03:20"
   );
 }
+
+/* ---------- Nearest Amenities Finder ---------- */
+
+export function findNearestByType(fromNodeId, nodeType) {
+  const start = VOHS_NODES[fromNodeId] ? fromNodeId : state.navOrigin || "CURB_W";
+  const candidates = Object.values(VOHS_NODES).filter(
+    (n) => n.type === nodeType && (n.open !== false)
+  );
+
+  let best = null;
+  for (const c of candidates) {
+    const route = dijkstra(start, c.id, "fastest");
+    if (!route) continue;
+    if (!best || route.minutes < best.minutes) {
+      best = {
+        node: c,
+        minutes: route.minutes,
+        meters: route.meters,
+        steps: route.steps,
+        nodeIds: route.nodeIds,
+      };
+    }
+  }
+  return best;
+}
+
+export function computeNearestAmenities(fromNodeId = state.navOrigin || "CURB_W") {
+  return {
+    restroom: findNearestByType(fromNodeId, "restroom"),
+    lounge: findNearestByType(fromNodeId, "lounge"),
+    food: findNearestByType(fromNodeId, "food"),
+    water: findNearestByType(fromNodeId, "amenity"),
+    gate: findNearestByType(fromNodeId, "gate"),
+  };
+}
+
+
 
 /* ---------- Flight selection ---------- */
 

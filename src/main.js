@@ -43,6 +43,7 @@ import { renderFlightDetail } from "./ui/flightDetail.js";
 import { renderVohsBoard } from "./ui/vohsBoard.js";
 import { renderBoardingPassCard } from "./ui/boardingPassCard.js";
 import { renderWaitsPanel } from "./ui/waitsPanel.js";
+import { renderAmenitiesStrip } from "./ui/amenitiesStrip.js";
 import { initItineraryModal, renderItineraryModal } from "./ui/itineraryModal.js";
 import { initBackgroundScene, setBgMood } from "./ui/bgScene.js";
 
@@ -110,6 +111,7 @@ const els = {
   bpWalletCard: $("bpWalletCard"),
   waitsSummary: $("waitsSummary"),
   waitsPanel: $("waitsPanel"),
+  amenitiesStrip: $("amenitiesStrip"),
   itineraryBtn: $("itineraryBtn"),
   itineraryModal: $("itineraryModal"),
   itineraryContent: $("itineraryContent"),
@@ -188,6 +190,7 @@ function render(state) {
   renderEventLog(state, els);
   renderWatchlist(state, els);
   renderWaitsPanel(state, els);
+  renderAmenitiesStrip(state, els);
   renderItineraryModal(state, els);
   renderFlightDetail(state, els);
 

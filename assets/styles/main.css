@@ -2655,3 +2655,74 @@ body {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ================= NEAREST AMENITIES STRIP ================= */
+
+.amenities-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.amenity-card {
+  background: rgba(7, 12, 26, 0.55);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  gap: 3px;
+  transition: border-color .15s, transform .12s;
+}
+
+.amenity-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.amenity-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.amenity-icon {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--info-soft);
+  color: var(--accent);
+  border: 1px solid rgba(56, 189, 248, .35);
+}
+
+.amenity-time {
+  font-size: 10px;
+  color: var(--ok);
+}
+
+.amenity-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.amenity-name {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.amenity-sub {
+  font-size: 10px;
+  color: var(--faint);
+}
+
+@media (max-width: 900px) {
+  .amenities-strip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
