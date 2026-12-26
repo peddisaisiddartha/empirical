@@ -1,0 +1,98 @@
+{
+  "airport": "VOHS",
+  "terminal": "T4",
+  "chains": [
+    {
+      "tail": "A6-AEN",
+      "airline": "Etihad Airways",
+      "aircraft": "A321-251N",
+      "steps": [
+        { "flight": "EY352", "role": "inbound",  "from": "OMAA", "to": "VOHS", "scheduled": "00:55", "gate": "29", "turnaround_min": 45 },
+        { "flight": "EY353", "role": "turn",     "from": "VOHS", "to": "OMAA", "scheduled": "04:00", "gate": "29", "turnaround_min": 45 },
+        { "flight": "EY354", "role": "outbound", "from": "OMAA", "to": "VOHS", "scheduled": "08:30", "gate": "29", "turnaround_min": 40 }
+      ],
+      "alt_corridors": ["OMAA", "OOMS"],
+      "critical_buffer_min": 45
+    },
+    {
+      "tail": "A6-BNF",
+      "airline": "Etihad Airways",
+      "aircraft": "B787-9",
+      "steps": [
+        { "flight": "EY357", "role": "inbound",  "from": "OMAA", "to": "VOHS", "scheduled": "17:55", "gate": "29", "turnaround_min": 50 },
+        { "flight": "EY358", "role": "turn",     "from": "OMAA", "to": "VOHS", "scheduled": "19:23", "gate": "29", "turnaround_min": 50 },
+        { "flight": "EY359", "role": "outbound", "from": "VOHS", "to": "OMAA", "scheduled": "21:15", "gate": "29", "turnaround_min": 45 }
+      ],
+      "alt_corridors": ["OMAA", "OMDB"],
+      "critical_buffer_min": 50
+    },
+    {
+      "tail": "G-ZBJF",
+      "airline": "British Airways",
+      "aircraft": "B787-8",
+      "steps": [
+        { "flight": "BA275", "role": "turn",     "from": "EGLL", "to": "VOHS", "scheduled": "05:25", "gate": "B22", "turnaround_min": 75 },
+        { "flight": "BA276", "role": "outbound", "from": "VOHS", "to": "EGLL", "scheduled": "07:35", "gate": "B22", "turnaround_min": 75 }
+      ],
+      "alt_corridors": ["EGLL", "EHAM"],
+      "critical_buffer_min": 75
+    },
+    {
+      "tail": "G-ZBJG",
+      "airline": "British Airways",
+      "aircraft": "B787-8",
+      "steps": [
+        { "flight": "BA276", "role": "departure", "from": "VOHS", "to": "EGLL", "scheduled": "07:35", "gate": "B22", "turnaround_min": 75 },
+        { "flight": "BA277", "role": "outbound",  "from": "EGLL", "to": "VOHS", "scheduled": "14:40", "gate": "B22", "turnaround_min": 60 }
+      ],
+      "alt_corridors": ["EGLL", "EHAM"],
+      "critical_buffer_min": 75
+    },
+    {
+      "tail": "PH-BQK",
+      "airline": "KLM",
+      "aircraft": "B777-200ER",
+      "steps": [
+        { "flight": "KL873", "role": "turn",     "from": "EHAM", "to": "VOHS", "scheduled": "00:30", "gate": "B19", "turnaround_min": 65 },
+        { "flight": "KL874", "role": "outbound", "from": "VOHS", "to": "EHAM", "scheduled": "02:20", "gate": "B19", "turnaround_min": 65 }
+      ],
+      "alt_corridors": ["EHAM", "EGLL"],
+      "critical_buffer_min": 65
+    },
+    {
+      "tail": "A6-EQC",
+      "airline": "Emirates",
+      "aircraft": "B777-300ER",
+      "steps": [
+        { "flight": "EK528", "role": "turn",     "from": "OMDB", "to": "VOHS", "scheduled": "20:10", "gate": "C38", "turnaround_min": 70 },
+        { "flight": "EK529", "role": "outbound", "from": "VOHS", "to": "OMDB", "scheduled": "22:00", "gate": "C38", "turnaround_min": 70 }
+      ],
+      "alt_corridors": ["OMDB", "OMAA"],
+      "critical_buffer_min": 70
+    },
+    {
+      "tail": "9V-SMQ",
+      "airline": "Singapore Airlines",
+      "aircraft": "A350-900",
+      "steps": [
+        { "flight": "SQ522", "role": "turn",     "from": "WSSS", "to": "VOHS", "scheduled": "21:40", "gate": "C32", "turnaround_min": 60 },
+        { "flight": "SQ523", "role": "outbound", "from": "VOHS", "to": "WSSS", "scheduled": "23:20", "gate": "C32", "turnaround_min": 60 }
+      ],
+      "alt_corridors": ["WSSS", "VOBL", "VABB"],
+      "critical_buffer_min": 60
+    }
+  ],
+  "gate_schedule": [
+    { "gate": "29",  "window": "00:30–04:30", "primary": "EY352 / EY353", "conflict_if_delayed_min": 35 },
+    { "gate": "B19", "window": "00:00–02:30", "primary": "KL873 / KL874", "conflict_if_delayed_min": 25 },
+    { "gate": "B22", "window": "05:00–08:15", "primary": "BA275 / BA276", "conflict_if_delayed_min": 30 },
+    { "gate": "C38", "window": "19:30–22:30", "primary": "EK528 / EK529", "conflict_if_delayed_min": 40 },
+    { "gate": "C32", "window": "21:00–23:50", "primary": "SQ522 / SQ523", "conflict_if_delayed_min": 30 }
+  ],
+  "waves": [
+    { "id": "night_intl", "label": "Night Intl Departures", "start": "01:30", "end": "04:30", "peak": "03:00", "flights": ["KL874", "EY353"], "stress": 0.72 },
+    { "id": "europe_morning", "label": "Europe Morning Bank", "start": "05:00", "end": "08:30", "peak": "07:00", "flights": ["BA275", "BA276", "EY358"], "stress": 0.62 },
+    { "id": "midday_domestic", "label": "Midday Domestic", "start": "09:00", "end": "17:30", "peak": "13:00", "flights": ["6E1273", "6E1409", "AI544", "UK899"], "stress": 0.35 },
+    { "id": "evening_gulf", "label": "Evening Gulf & Singapore", "start": "18:30", "end": "23:55", "peak": "21:30", "flights": ["EY358", "EK528", "EK529", "SQ523"], "stress": 0.78 }
+  ]
+}

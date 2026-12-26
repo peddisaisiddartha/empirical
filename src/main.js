@@ -16,6 +16,7 @@ import {
   resetScenarios,
   toggleWatch,
   loadVohsFlights,
+  loadRotationChains,
   loadNotamTexts,
   setBoardFilter,
   setBoardSearch,
@@ -43,6 +44,8 @@ import { renderFlightDetail } from "./ui/flightDetail.js";
 import { renderVohsBoard } from "./ui/vohsBoard.js";
 import { renderBoardingPassCard } from "./ui/boardingPassCard.js";
 import { renderWaitsPanel } from "./ui/waitsPanel.js";
+import { renderRippleGraph } from "./ui/rippleGraph.js";
+import { renderWaveRadar } from "./ui/waveRadar.js";
 import { renderAmenitiesStrip } from "./ui/amenitiesStrip.js";
 import { initItineraryModal, renderItineraryModal } from "./ui/itineraryModal.js";
 import { initBackgroundScene, setBgMood } from "./ui/bgScene.js";
@@ -50,6 +53,7 @@ import { initBackgroundScene, setBgMood } from "./ui/bgScene.js";
 const FIXTURE_URL = "./fixtures/snapshots.jsonl";
 const VOHS_URL = "./fixtures/vohs-flights.json";
 const NOTAMS_URL = "./fixtures/notams.json";
+const CHAINS_URL = "./fixtures/vohs-rotation-chains.json";
 
 const $ = (id) => document.getElementById(id);
 
@@ -111,6 +115,8 @@ const els = {
   bpWalletCard: $("bpWalletCard"),
   waitsSummary: $("waitsSummary"),
   waitsPanel: $("waitsPanel"),
+  ripplePanel: $("ripplePanel"),
+  waveRadar: $("waveRadar"),
   amenitiesStrip: $("amenitiesStrip"),
   itineraryBtn: $("itineraryBtn"),
   itineraryModal: $("itineraryModal"),
@@ -191,6 +197,8 @@ function render(state) {
   renderWatchlist(state, els);
   renderWaitsPanel(state, els);
   renderAmenitiesStrip(state, els);
+  renderRippleGraph(state, els);
+  renderWaveRadar(state, els);
   renderItineraryModal(state, els);
   renderFlightDetail(state, els);
 
@@ -335,6 +343,10 @@ Promise.all([
     if (!r.ok) throw new Error(`NOTAM HTTP ${r.status}`);
     return r.json();
   }).then((data) => loadNotamTexts(data.notams || {})),
+  fetch(CHAINS_URL).then((r) => {
+    if (!r.ok) throw new Error(`Chains HTTP ${r.status}`);
+    return r.json();
+  }).then((data) => loadRotationChains(data)),
 ])
   .then(() => {
     selectFlight("EY353");

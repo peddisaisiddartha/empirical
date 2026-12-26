@@ -312,6 +312,11 @@ const state = {
   navMode: "fastest", // fastest | step_free | via_lounge | via_food | buggy
   navRoute: null,
   nearestAmenities: null,
+  rotationChains: [],
+  gateSchedule: [],
+  waves: [],
+  waveHour: null,
+  ripple: null,
   boardingPass: null, // { flight, gate, seat, boardingTime, passenger, photoPreview, rawText, matchedFlight }
   boardingPassStatus: "idle", // idle | scanning | parsed | error
   boardingPassMessage: "",
@@ -343,7 +348,83 @@ export function subscribe(fn) {
   return () => listeners.delete(fn);
 }
 
+function computeRipple(s) {
+  const chains = s.rotationChains || [];
+  const activeName = s.boardingPass?.flight || s.selectedFlight?.flight || "EY353";
+  let chain = chains.find((c) => c.steps?.some((st) => st.flight === activeName)) || chains[0] || null;
+  const delay = s.timeline?.inboundDelay || 0;
+  const surge = s.timeline?.securitySurge || 0;
+  const reroute = !!s.timeline?.notamReroute;
+
+  let activeStepIdx = 0;
+  let gate = s.selectedFlight?.gate || "29";
+  if (chain) {
+    const idx = chain.steps.findIndex((st) => st.flight === activeName);
+    activeStepIdx = idx >= 0 ? idx : 0;
+    gate = chain.steps[activeStepIdx]?.gate || gate;
+  }
+
+  const turnaroundBreach = Boolean(chain && (delay > 15 || delay > (chain.critical_buffer_min || 45) * 0.35));
+  const downstreamAffected = chain && delay > 0 ? chain.steps.slice(activeStepIdx + 1).map((x) => x.flight) : [];
+  const gs = (s.gateSchedule || []).find((g) => String(g.gate) === String(gate));
+  const gateConflict = Boolean(gs && (delay >= (gs.conflict_if_delayed_min || 30) || surge >= 20));
+  const leaveShiftMin = delay + Math.round(surge * 0.25);
+
+  // resolve wave by waveHour override or active flight scheduled HH:MM
+  const sched = s.selectedFlight?.scheduled || "04:00";
+  const [sh, sm] = sched.split(":").map(Number);
+  const schedMin = (sh || 0) * 60 + (sm || 0);
+  const wave = (s.waves || []).find((w) => {
+    if (s.waveHour != null) {
+      const m = s.waveHour * 60;
+      const [a, b] = String(w.start).split(":").map(Number);
+      const [c, d] = String(w.end).split(":").map(Number);
+      let st = a * 60 + b, en = c * 60 + d;
+      if (en < st) en += 1440;
+      let cur = m < st && en > 1440 ? m + 1440 : m;
+      return cur >= st && cur <= en;
+    }
+    const [a, b] = String(w.start).split(":").map(Number);
+    const [c, d] = String(w.end).split(":").map(Number);
+    let st = a * 60 + b, en = c * 60 + d;
+    if (en < st) en += 1440;
+    let cur = schedMin < st && en > 1440 ? schedMin + 1440 : schedMin;
+    return cur >= st && cur <= en;
+  }) || (s.waves || [])[0] || null;
+
+  const waveStress = wave ? Math.min(0.99, (wave.stress || 0.5) + (delay ? 0.15 : 0) + (surge ? 0.12 : 0) + (reroute ? 0.10 : 0)) : 0.4;
+
+  s.ripple = {
+    activeName,
+    chain,
+    activeStepIdx,
+    delay,
+    surge,
+    reroute,
+    turnaroundBreach,
+    downstreamAffected,
+    gate,
+    gateConflict,
+    leaveShiftMin,
+    wave,
+    waveStress,
+  };
+}
+
+export function loadRotationChains(data) {
+  state.rotationChains = data?.chains || [];
+  state.gateSchedule = data?.gate_schedule || [];
+  state.waves = data?.waves || [];
+  emit();
+}
+
+export function setWaveHour(hour) {
+  state.waveHour = hour == null ? null : Number(hour);
+  emit();
+}
+
 function emit() {
+  computeRipple(state);
   for (const fn of listeners) {
     try { fn(state); } catch (e) { console.error("[store]", e); }
   }
@@ -772,7 +853,7 @@ export function computeNearestAmenities(fromNodeId = state.navOrigin || "CURB_W"
 }
 
 
-
+// (ripple computed automatically in emit)
 /* ---------- Flight selection ---------- */
 
 export function selectFlight(flightNumber, opts = {}) {
