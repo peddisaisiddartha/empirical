@@ -207,12 +207,50 @@
       </section>
 
       <!-- GATE NAV -->
-      <section class="panel">
+      <!-- VOHS TERMINAL NAVIGATOR + BOARDING PASS -->
+      <section class="panel tn-panel">
         <div class="panel-head">
-          <span class="panel-title">Indoor Gate Navigation</span>
+          <span class="panel-title">VOHS T4 Terminal Navigator</span>
           <span id="gateRouteLabel" class="panel-sub">--</span>
         </div>
-        <div id="gateNav"></div>
+
+        <!-- Boarding Pass Assistant -->
+        <div class="tn-bp-bar">
+          <div class="tn-bp-row">
+            <button id="bpUploadBtn" class="btn" type="button">Upload Boarding Pass</button>
+            <input id="bpFileInput" type="file" accept="image/*" style="display:none" />
+            <button id="bpDemoBtn" class="btn ghost" type="button">Demo EY353 Pass</button>
+            <input id="bpTextInput" class="input tn-bp-input" type="text"
+              placeholder="Or paste text: EY353 Gate 29 Seat 18A Boarding 03:20" />
+            <button id="bpParseBtn" class="btn ghost" type="button">Route Me</button>
+          </div>
+          <div id="bpStatus" class="tn-bp-status mono">Upload or paste a boarding pass to get gate directions</div>
+          <div id="bpPreview" class="tn-bp-preview"></div>
+        </div>
+
+        <!-- Origin & Route Mode Toolbar -->
+        <div class="tn-toolbar">
+          <label class="tn-origin-wrap">
+            <span class="fd-k">You are at</span>
+            <select id="tnOriginSelect" class="input tn-origin-select" aria-label="Terminal starting point"></select>
+          </label>
+          <div id="tnModes" class="tn-modes" role="group" aria-label="Route preference"></div>
+        </div>
+
+        <!-- Map + Turn-by-turn Directions -->
+        <div class="tn-layout">
+          <div class="tn-map-wrap">
+            <div class="tn-zoom-bar">
+              <button id="tnZoomIn" class="btn ghost tn-zoom-btn" type="button" title="Zoom in">+</button>
+              <button id="tnZoomOut" class="btn ghost tn-zoom-btn" type="button" title="Zoom out">−</button>
+              <button id="tnZoomFit" class="btn ghost tn-zoom-btn" type="button" title="Fit route">Fit</button>
+              <button id="tnZoomReset" class="btn ghost tn-zoom-btn" type="button" title="Reset map">1:1</button>
+              <span id="tnZoomBadge" class="pill mono">100%</span>
+            </div>
+            <div id="tnMap" class="tn-map"></div>
+          </div>
+          <div id="tnSteps" class="tn-steps"></div>
+        </div>
       </section>
 
       <!-- FOOD -->

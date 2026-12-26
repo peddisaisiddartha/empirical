@@ -1879,3 +1879,258 @@ body {
   font-size: 11px;
   color: #f2f6ff;
 }
+
+/* ================= VOHS TERMINAL NAVIGATOR + BOARDING PASS ================= */
+
+.tn-panel {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.tn-bp-bar {
+  background: rgba(7, 12, 26, 0.55);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-sm);
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+}
+
+.tn-bp-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tn-bp-input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.tn-bp-status {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+
+.tn-bp-status.ok {
+  color: var(--ok);
+}
+
+.tn-bp-status.err {
+  color: var(--err);
+}
+
+.tn-bp-preview {
+  display: none;
+  max-width: 180px;
+  border-radius: var(--r-sm);
+  overflow: hidden;
+  border: 1px solid var(--accent);
+}
+
+.tn-bp-preview.show {
+  display: block;
+}
+
+.tn-bp-preview img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tn-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.tn-origin-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tn-origin-select {
+  width: auto;
+  min-width: 190px;
+  height: 30px;
+}
+
+.tn-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tn-mode-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--panel-2);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.tn-mode-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.tn-mode-btn.active {
+  background: var(--info-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+}
+
+.tn-layout {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: var(--sp-3);
+  align-items: stretch;
+}
+
+.tn-map-wrap {
+  position: relative;
+  height: 390px;
+  background: #040812;
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.tn-map {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+.tn-map:active {
+  cursor: grabbing;
+}
+
+.tn-zoom-bar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(5, 9, 20, 0.78);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  padding: 4px;
+}
+
+.tn-zoom-btn {
+  height: 24px !important;
+  padding: 0 7px !important;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+/* Animated dashed direction line on map */
+.tn-route-line {
+  stroke-dasharray: 10 7;
+  animation: tnDash 1.1s linear infinite;
+}
+
+@keyframes tnDash {
+  from {
+    stroke-dashoffset: 34;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.tn-steps {
+  background: rgba(7, 12, 26, 0.55);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-md);
+  padding: 10px;
+  max-height: 390px;
+  overflow-y: auto;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+
+.tn-bp-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  background: rgba(16, 185, 129, 0.10);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  border-radius: var(--r-sm);
+  font-size: 11px;
+  color: #a7f3d0;
+}
+
+.tn-step {
+  display: grid;
+  grid-template-columns: 24px 1fr;
+  gap: 8px;
+  align-items: start;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  background: rgba(18, 29, 51, 0.55);
+  border: 1px solid var(--hairline);
+}
+
+.tn-step-num {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--info-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.tn-step-body {
+  display: grid;
+  gap: 2px;
+}
+
+.tn-step-text {
+  font-size: var(--fs-sm);
+  color: var(--text);
+  line-height: 1.35;
+}
+
+.tn-step-meta {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .tn-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .tn-map-wrap {
+    height: 310px;
+  }
+
+  .tn-steps {
+    max-height: 260px;
+  }
+}
