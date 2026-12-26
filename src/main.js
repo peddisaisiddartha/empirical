@@ -24,7 +24,7 @@ import {
   setDrawerTab,
 } from "./state/store.js";
 
-import { renderBadges }   from "./ui/badges.js";
+import { renderBadges } from "./ui/badges.js";
 import { validateInputs, renderBanner } from "./ui/banner.js";
 import { renderHeroCard } from "./ui/heroCard.js";
 import { renderRouteArc } from "./ui/routeArc.js";
@@ -34,123 +34,125 @@ import { renderTimeline } from "./ui/timeline.js";
 import { renderRotation } from "./ui/rotation.js";
 import { renderNotamPanel } from "./ui/notamPanel.js";
 import { initTerminalNav, renderTerminalNav } from "./ui/terminalNav.js";
-import { renderFoodRow }   from "./ui/foodRow.js";
-import { renderEventLog }  from "./ui/eventLog.js";
+import { renderFoodRow } from "./ui/foodRow.js";
+import { renderEventLog } from "./ui/eventLog.js";
 import { renderStatusStrip } from "./ui/statusStrip.js";
 import { initAutoSim, renderAutoSim } from "./ui/autoSim.js";
 import { initShortcuts } from "./ui/shortcuts.js";
 import { renderFlightDetail } from "./ui/flightDetail.js";
 import { renderVohsBoard } from "./ui/vohsBoard.js";
+import { renderBoardingPassCard } from "./ui/boardingPassCard.js";
 import { initBackgroundScene, setBgMood } from "./ui/bgScene.js";
 
 const FIXTURE_URL = "./fixtures/snapshots.jsonl";
-const VOHS_URL    = "./fixtures/vohs-flights.json";
-const NOTAMS_URL  = "./fixtures/notams.json";
+const VOHS_URL = "./fixtures/vohs-flights.json";
+const NOTAMS_URL = "./fixtures/notams.json";
 
 const $ = (id) => document.getElementById(id);
 
 const els = {
   // top bar
-  tickerTrack:  $("tickerTrack"),
-  clock:        $("clock"),
-  sourcePill:   $("sourcePill"),
-  cachePill:    $("cachePill"),
-  updatedPill:  $("updatedPill"),
+  tickerTrack: $("tickerTrack"),
+  clock: $("clock"),
+  sourcePill: $("sourcePill"),
+  cachePill: $("cachePill"),
+  updatedPill: $("updatedPill"),
 
   // status strip
-  statusStrip:    $("statusStrip"),
-  statusDot:      $("statusDot"),
-  statusLabel:    $("statusLabel"),
+  statusStrip: $("statusStrip"),
+  statusDot: $("statusDot"),
+  statusLabel: $("statusLabel"),
   statusCounters: $("statusCounters"),
 
   // left rail
-  proxyUrl:     $("proxyUrl"),
-  icao24:       $("icao24"),
-  station:      $("station"),
-  fetchBtn:     $("fetchBtn"),
-  errorBanner:  $("errorBanner"),
+  proxyUrl: $("proxyUrl"),
+  icao24: $("icao24"),
+  station: $("station"),
+  fetchBtn: $("fetchBtn"),
+  errorBanner: $("errorBanner"),
   watchlistChips: $("watchlistChips"),
-  scnDelay:     $("scnDelay"),
-  scnSecurity:  $("scnSecurity"),
-  scnNotam:     $("scnNotam"),
-  scnReset:     $("scnReset"),
+  scnDelay: $("scnDelay"),
+  scnSecurity: $("scnSecurity"),
+  scnNotam: $("scnNotam"),
+  scnReset: $("scnReset"),
   autoSimToggle: $("autoSimToggle"),
 
   // stage
-  vohsBoard:    $("vohsBoard"),
-  vohsSearch:   $("vohsSearch"),
-  vohsFilters:  $("vohsFilters"),
+  vohsBoard: $("vohsBoard"),
+  vohsSearch: $("vohsSearch"),
+  vohsFilters: $("vohsFilters"),
 
   heroCallsign: $("heroCallsign"),
-  heroRoute:    $("heroRoute"),
-  heroPhase:    $("heroPhase"),
-  heroMeta:     $("heroMeta"),
+  heroRoute: $("heroRoute"),
+  heroPhase: $("heroPhase"),
+  heroMeta: $("heroMeta"),
   heroRouteArc: $("heroRouteArc"),
-  heroPhoto:    $("heroPhoto"),
-  heroAlt:      $("heroAlt"),
-  heroSpeed:    $("heroSpeed"),
-  heroHeading:  $("heroHeading"),
-  heroEta:      $("heroEta"),
+  heroPhoto: $("heroPhoto"),
+  heroAlt: $("heroAlt"),
+  heroSpeed: $("heroSpeed"),
+  heroHeading: $("heroHeading"),
+  heroEta: $("heroEta"),
 
   timelineState: $("timelineState"),
-  timelineRail:  $("timelineRail"),
+  timelineRail: $("timelineRail"),
 
-  rotIn:        $("rotIn"),
-  rotTurn:      $("rotTurn"),
-  rotOut:       $("rotOut"),
+  rotIn: $("rotIn"),
+  rotTurn: $("rotTurn"),
+  rotOut: $("rotOut"),
 
-  notamCount:   $("notamCount"),
-  notamPanel:   $("notamPanel"),
+  notamCount: $("notamCount"),
+  notamPanel: $("notamPanel"),
 
   // Terminal Navigator + Boarding Pass
   gateRouteLabel: $("gateRouteLabel"),
-  bpUploadBtn:    $("bpUploadBtn"),
-  bpFileInput:    $("bpFileInput"),
-  bpDemoBtn:      $("bpDemoBtn"),
-  bpTextInput:    $("bpTextInput"),
-  bpParseBtn:     $("bpParseBtn"),
-  bpStatus:       $("bpStatus"),
-  bpPreview:      $("bpPreview"),
+  bpWalletCard: $("bpWalletCard"),
+  bpUploadBtn: $("bpUploadBtn"),
+  bpFileInput: $("bpFileInput"),
+  bpDemoBtn: $("bpDemoBtn"),
+  bpTextInput: $("bpTextInput"),
+  bpParseBtn: $("bpParseBtn"),
+  bpStatus: $("bpStatus"),
+  bpPreview: $("bpPreview"),
   tnOriginSelect: $("tnOriginSelect"),
-  tnModes:        $("tnModes"),
-  tnZoomIn:       $("tnZoomIn"),
-  tnZoomOut:      $("tnZoomOut"),
-  tnZoomFit:      $("tnZoomFit"),
-  tnZoomReset:    $("tnZoomReset"),
-  tnZoomBadge:    $("tnZoomBadge"),
-  tnMap:          $("tnMap"),
-  tnSteps:        $("tnSteps"),
+  tnModes: $("tnModes"),
+  tnZoomIn: $("tnZoomIn"),
+  tnZoomOut: $("tnZoomOut"),
+  tnZoomFit: $("tnZoomFit"),
+  tnZoomReset: $("tnZoomReset"),
+  tnZoomBadge: $("tnZoomBadge"),
+  tnMap: $("tnMap"),
+  tnSteps: $("tnSteps"),
 
-  foodRow:      $("foodRow"),
-  foodState:    $("foodState"),
+  foodRow: $("foodRow"),
+  foodState: $("foodState"),
 
   // right rail
   loadFixtureBtn: $("loadFixtureBtn"),
-  toggleJsonBtn:  $("toggleJsonBtn"),
-  scrubber:       $("scrubber"),
-  frameLabel:     $("frameLabel"),
-  playBtn:        $("playBtn"),
-  speedSelect:    $("speedSelect"),
-  jsonView:       $("jsonView"),
-  eventLog:       $("eventLog"),
+  toggleJsonBtn: $("toggleJsonBtn"),
+  scrubber: $("scrubber"),
+  frameLabel: $("frameLabel"),
+  playBtn: $("playBtn"),
+  speedSelect: $("speedSelect"),
+  jsonView: $("jsonView"),
+  eventLog: $("eventLog"),
 
   // bottom bar
-  bbSource:     $("bbSource"),
-  bbLastGood:   $("bbLastGood"),
-  bbErrors:     $("bbErrors"),
-  bbStation:    $("bbStation"),
+  bbSource: $("bbSource"),
+  bbLastGood: $("bbLastGood"),
+  bbErrors: $("bbErrors"),
+  bbStation: $("bbStation"),
 
   // drawer + overlay
   flightDetailDrawer: $("flightDetailDrawer"),
-  fdBackdrop:   $("fdBackdrop"),
-  fdTabs:       $("fdTabs"),
-  fdTitle:      $("fdTitle"),
-  fdRoute:      $("fdRoute"),
-  fdAircraft:   $("fdAircraft"),
-  fdHistory:    $("fdHistory"),
-  fdPerf:       $("fdPerf"),
-  fdNotams:     $("fdNotams"),
-  fdCloseBtn:   $("fdCloseBtn"),
+  fdBackdrop: $("fdBackdrop"),
+  fdTabs: $("fdTabs"),
+  fdTitle: $("fdTitle"),
+  fdRoute: $("fdRoute"),
+  fdAircraft: $("fdAircraft"),
+  fdHistory: $("fdHistory"),
+  fdPerf: $("fdPerf"),
+  fdNotams: $("fdNotams"),
+  fdCloseBtn: $("fdCloseBtn"),
   shortcutsOverlay: $("shortcutsOverlay"),
 };
 
@@ -162,6 +164,7 @@ function render(state) {
   renderTopBar(state, els);
   renderStatusStrip(state, els);
   renderVohsBoard(state, els);
+  renderBoardingPassCard(state, els);
   renderHeroCard(state, els);
   renderRouteArc(state, els);
   renderTimeline(state, els);

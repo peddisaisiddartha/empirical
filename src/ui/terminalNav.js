@@ -1,6 +1,7 @@
 // src/ui/terminalNav.js
 // Google Maps-style interactive VOHS Terminal 4 indoor navigator
-// + Boarding Pass upload/paste parser controls + turn-by-turn directions.
+// + Boarding Pass upload/paste parser controls + turn-by-turn directions
+// + animated "You Are Here" traveller dot moving along the route.
 
 import { VOHS_NODES, VOHS_ZONES } from "../data/vohsTerminal.js";
 import {
@@ -13,7 +14,6 @@ import {
   selectFlight,
 } from "../state/store.js";
 
-// Local map pan/zoom state
 let scale = 1;
 let tx = 0;
 let ty = 0;
@@ -23,6 +23,7 @@ let panStartY = 0;
 let startTx = 0;
 let startTy = 0;
 let movedDuringDrag = false;
+let animPhase = 0;
 
 const ORIGIN_OPTIONS = [
   { id: "CURB_W", label: "Departures Curb (West)" },
@@ -46,9 +47,7 @@ const MODE_OPTIONS = [
   { id: "buggy", label: "Buggy" },
 ];
 
-function clamp(v, min, max) {
-  return Math.max(min, Math.min(max, v));
-}
+function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
 
 function applyTransform(els) {
   const vp = els.tnMap?.querySelector("#tnViewport");
@@ -75,8 +74,8 @@ function resetView(els, centerOnRoute = false) {
     const cx = (minX + maxX) / 2;
     const cy = (minY + maxY) / 2;
     scale = clamp(1.35, 0.9, 2.2);
-    tx = (500 - cx * scale);
-    ty = (280 - cy * scale);
+    tx = 500 - cx * scale;
+    ty = 280 - cy * scale;
   } else {
     scale = 1;
     tx = 0;
@@ -92,6 +91,44 @@ function nodeColor(n) {
   if (n.type === "lounge") return "#818cf8";
   if (n.type === "bagdrop" || n.type === "checkin") return "#22d3ee";
   return "#94a3b8";
+}
+
+// Compute point + segment index along route polyline for walking dot
+function pointAlongRoute(route, t) {
+  const ids = route?.nodeIds || [];
+  if (ids.length === 0) return null;
+  if (ids.length === 1) {
+    const n = VOHS_NODES[ids[0]];
+    return n ? { x: n.x, y: n.y, stepIndex: 0, progress: 0 } : null;
+  }
+  const segs = [];
+  let total = 0;
+  for (let i = 0; i < ids.length - 1; i++) {
+    const a = VOHS_NODES[ids[i]];
+    const b = VOHS_NODES[ids[i + 1]];
+    if (!a || !b) continue;
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    segs.push({ a, b, len });
+    total += len;
+  }
+  if (total === 0) return null;
+  let target = clamp(t, 0, 1) * total;
+  let acc = 0;
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    if (target <= acc + s.len || i === segs.length - 1) {
+      const local = s.len > 0 ? clamp((target - acc) / s.len, 0, 1) : 0;
+      return {
+        x: s.a.x + (s.b.x - s.a.x) * local,
+        y: s.a.y + (s.b.y - s.a.y) * local,
+        stepIndex: i,
+        progress: local,
+        totalSegs: segs.length,
+      };
+    }
+    acc += s.len;
+  }
+  return null;
 }
 
 function renderMapSvg(state, els) {
@@ -113,6 +150,9 @@ function renderMapSvg(state, els) {
     const b = route.nodeIds[i + 1];
     routeEdges.add(a < b ? `${a}|${b}` : `${b}|${a}`);
   }
+
+  // Walking dot position (oscillates slowly along path)
+  const walker = pointAlongRoute(route, animPhase);
 
   const parts = [];
   parts.push(`
@@ -142,7 +182,7 @@ function renderMapSvg(state, els) {
       <g id="tnViewport" transform="translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) scale(${scale.toFixed(2)})">
   `);
 
-  // 1. Terminal zones
+  // Zones
   for (const z of VOHS_ZONES) {
     parts.push(`
       <rect x="${z.x}" y="${z.y}" width="${z.w}" height="${z.h}" rx="12"
@@ -152,7 +192,7 @@ function renderMapSvg(state, els) {
     `);
   }
 
-  // 2. All terminal corridors / edges
+  // Corridors
   const drawn = new Set();
   for (const id of Object.keys(VOHS_NODES)) {
     const a = VOHS_NODES[id];
@@ -174,7 +214,7 @@ function renderMapSvg(state, els) {
     }
   }
 
-  // 3. Active glowing route polyline
+  // Glowing route polyline
   if (route.nodeIds && route.nodeIds.length >= 2) {
     const pts = route.nodeIds
       .map((id) => VOHS_NODES[id])
@@ -189,7 +229,7 @@ function renderMapSvg(state, els) {
     `);
   }
 
-  // 4. Nodes (POIs + gates)
+  // Nodes
   for (const n of Object.values(VOHS_NODES)) {
     const isFrom = n.id === fromId;
     const isTo = n.id === toId;
@@ -223,11 +263,25 @@ function renderMapSvg(state, els) {
     `);
   }
 
+  // Animated "You Are Here" walking traveller dot
+  if (walker) {
+    parts.push(`
+      <g class="tn-walker" pointer-events="none">
+        <circle cx="${walker.x}" cy="${walker.y}" r="18" fill="rgba(56,189,248,0.22)">
+          <animate attributeName="r" values="10;22;10" dur="1.8s" repeatCount="indefinite"/>
+          <animate attributeName="opacity" values="0.85;0.15;0.85" dur="1.8s" repeatCount="indefinite"/>
+        </circle>
+        <circle cx="${walker.x}" cy="${walker.y}" r="6.5" fill="#ffffff" stroke="#38bdf8" stroke-width="2.4"/>
+        <text x="${walker.x}" y="${walker.y - 14}" text-anchor="middle" font-size="9.5"
+              font-family="var(--font-mono)" font-weight="700" fill="#e0f2fe">YOU</text>
+      </g>
+    `);
+  }
+
   parts.push(`</g></svg>`);
   els.tnMap.innerHTML = parts.join("");
   applyTransform(els);
 
-  // Click handlers on nodes: click gate/flight selects flight; click node sets destination
   els.tnMap.querySelectorAll(".tn-node").forEach((g) => {
     g.addEventListener("click", (e) => {
       if (movedDuringDrag) return;
@@ -237,7 +291,6 @@ function renderMapSvg(state, els) {
       const node = VOHS_NODES[nodeId];
       if (!node) return;
 
-      // If it's a gate, find a matching VOHS flight with that gate and select it
       if (node.type === "gate") {
         const gateLabel = node.label.replace(/^Gate\s*/i, "");
         const matchedFlight = state.vohsFlights?.find(
@@ -289,7 +342,6 @@ function renderSteps(state, els) {
 
 function renderBoardingPassUI(state, els) {
   if (!els.bpStatus) return;
-
   const st = state.boardingPassStatus || "idle";
   const msg = state.boardingPassMessage || "";
   const bp = state.boardingPass;
@@ -311,7 +363,6 @@ function renderBoardingPassUI(state, els) {
 export function renderTerminalNav(state, els) {
   if (!els.tnMap) return;
 
-  // Header route label
   if (els.gateRouteLabel) {
     const originNode = VOHS_NODES[state.navOrigin] || VOHS_NODES.CURB_W;
     const destNode = VOHS_NODES[state.navDest] || VOHS_NODES.B22;
@@ -321,12 +372,10 @@ export function renderTerminalNav(state, els) {
       `${originNode.label} → ${destNode.label} · ${mins} min (${meters} m)`;
   }
 
-  // Sync origin selector
   if (els.tnOriginSelect && document.activeElement !== els.tnOriginSelect) {
     els.tnOriginSelect.value = state.navOrigin || "CURB_W";
   }
 
-  // Sync mode pills
   if (els.tnModes) {
     els.tnModes.querySelectorAll(".tn-mode-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.mode === (state.navMode || "fastest"));
@@ -338,8 +387,33 @@ export function renderTerminalNav(state, els) {
   renderSteps(state, els);
 }
 
+// Smooth animation loop for the walking dot
+function startWalkerAnim(els) {
+  let last = 0;
+  function tick(ts) {
+    if (!last) last = ts;
+    const dt = Math.min(50, ts - last);
+    last = ts;
+    animPhase = (animPhase + dt * 0.00016) % 1;
+
+    // Update only the walker group position smoothly if map exists
+    if (els.tnMap && els._lastRoute) {
+      const w = pointAlongRoute(els._lastRoute, animPhase);
+      const g = els.tnMap.querySelector(".tn-walker");
+      if (w && g) {
+        const circles = g.querySelectorAll("circle");
+        if (circles[0]) { circles[0].setAttribute("cx", w.x); circles[0].setAttribute("cy", w.y); }
+        if (circles[1]) { circles[1].setAttribute("cx", w.x); circles[1].setAttribute("cy", w.y); }
+        const txt = g.querySelector("text");
+        if (txt) { txt.setAttribute("x", w.x); txt.setAttribute("y", w.y - 14); }
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
 export function initTerminalNav(els) {
-  // Populate origin dropdown if empty
   if (els.tnOriginSelect && els.tnOriginSelect.options.length === 0) {
     els.tnOriginSelect.innerHTML = ORIGIN_OPTIONS.map(
       (o) => `<option value="${o.id}">${o.label}</option>`
@@ -349,7 +423,6 @@ export function initTerminalNav(els) {
     });
   }
 
-  // Populate mode pills if empty
   if (els.tnModes && els.tnModes.children.length === 0) {
     els.tnModes.innerHTML = MODE_OPTIONS.map(
       (m) => `<button class="tn-mode-btn${m.id === "fastest" ? " active" : ""}" data-mode="${m.id}" type="button">${m.label}</button>`
@@ -361,7 +434,6 @@ export function initTerminalNav(els) {
     });
   }
 
-  // Zoom buttons
   if (els.tnZoomIn) {
     els.tnZoomIn.addEventListener("click", () => {
       scale = clamp(scale + 0.18, 0.75, 2.4);
@@ -381,7 +453,6 @@ export function initTerminalNav(els) {
     els.tnZoomFit.addEventListener("click", () => resetView(els, true));
   }
 
-  // Pan drag on map
   if (els.tnMap) {
     els.tnMap.addEventListener("pointerdown", (e) => {
       const tag = (e.target && e.target.tagName) || "";
@@ -410,7 +481,6 @@ export function initTerminalNav(els) {
     });
   }
 
-  // Boarding pass controls
   if (els.bpFileInput) {
     els.bpFileInput.addEventListener("change", (e) => {
       const file = e.target.files?.[0];
@@ -429,4 +499,6 @@ export function initTerminalNav(els) {
   if (els.bpDemoBtn) {
     els.bpDemoBtn.addEventListener("click", () => loadDemoBoardingPass());
   }
+
+  startWalkerAnim(els);
 }
