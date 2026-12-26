@@ -2391,3 +2391,267 @@ body {
 .tn-walker circle {
   transition: cx 0.08s linear, cy 0.08s linear;
 }
+
+/* ================= SECURITY & BAGGAGE WAITS PANEL ================= */
+
+.waits-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wait-card {
+  background: rgba(7, 12, 26, 0.55);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--ok);
+  border-radius: var(--r-sm);
+  padding: 10px 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.wait-card.ok {
+  border-left-color: var(--ok);
+}
+
+.wait-card.warn {
+  border-left-color: var(--warn);
+}
+
+.wait-card.err {
+  border-left-color: var(--err);
+}
+
+.wait-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.wait-label {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.wait-sub {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.wait-val {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+}
+
+.wait-val.ok {
+  color: var(--ok);
+}
+
+.wait-val.warn {
+  color: var(--warn);
+}
+
+.wait-val.err {
+  color: var(--err);
+}
+
+.wait-bar-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(120, 165, 255, 0.14);
+  overflow: hidden;
+}
+
+.wait-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.wait-bar-fill.ok {
+  background: var(--ok);
+}
+
+.wait-bar-fill.warn {
+  background: var(--warn);
+}
+
+.wait-bar-fill.err {
+  background: var(--err);
+}
+
+@media (max-width: 900px) {
+  .waits-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ================= TERMINAL MAP POI LAYER PILLS ================= */
+
+.tn-layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tn-layer-btn {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: rgba(7, 12, 26, 0.55);
+  color: var(--muted);
+  cursor: pointer;
+  transition: all .15s;
+}
+
+.tn-layer-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+.tn-layer-btn.active {
+  background: var(--info-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.18);
+}
+
+/* ================= SHARE / ITINERARY MODAL ================= */
+
+.itin-overlay {
+  z-index: 90;
+}
+
+.itin-modal-box {
+  width: min(680px, 94vw);
+  max-height: 90vh;
+  overflow-y: auto;
+  background: rgba(7, 12, 26, 0.96);
+  border: 1px solid rgba(120, 180, 255, 0.35);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  display: grid;
+  gap: var(--sp-3);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+.itin-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.itin-card {
+  background: linear-gradient(135deg, rgba(16, 26, 52, 0.85), rgba(7, 11, 22, 0.95));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-md);
+  padding: var(--sp-4);
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.itin-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  border-bottom: 1px solid var(--hairline);
+  padding-bottom: var(--sp-2);
+}
+
+.itin-flight {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  color: #fff;
+}
+
+.itin-route {
+  font-size: var(--fs-sm);
+  color: var(--accent);
+}
+
+.itin-date {
+  font-size: 10px;
+  color: var(--faint);
+}
+
+.itin-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.itin-cell {
+  background: rgba(5, 9, 20, 0.55);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.itin-val {
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  color: var(--text);
+}
+
+.itin-section {
+  display: grid;
+  gap: 6px;
+}
+
+.itin-steps {
+  display: grid;
+  gap: 5px;
+}
+
+.itin-step {
+  display: grid;
+  grid-template-columns: 22px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 8px;
+  background: rgba(18, 29, 51, 0.55);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-xs);
+}
+
+.itin-step-num {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.itin-step-text {
+  color: var(--text-dim);
+}
+
+.itin-step-meta {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.itin-waits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 11px;
+  color: var(--text-dim);
+  background: rgba(5, 9, 20, 0.5);
+  border: 1px solid var(--hairline);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+}
+
+@media (max-width: 640px) {
+  .itin-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

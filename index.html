@@ -212,6 +212,15 @@
       <!-- DIGITAL BOARDING PASS WALLET CARD -->
       <div id="bpWalletCard" class="bp-wallet-wrap"></div>
 
+      <!-- SECURITY & BAGGAGE WAIT ESTIMATOR -->
+      <section class="panel" id="waitsSection">
+        <div class="panel-head">
+          <span class="panel-title">VOHS T4 Security &amp; Baggage Waits</span>
+          <span id="waitsSummary" class="panel-sub">CLEAR</span>
+        </div>
+        <div id="waitsPanel" class="waits-grid"></div>
+      </section>
+
 
       <section class="panel tn-panel">
         <div class="panel-head">
@@ -234,6 +243,15 @@
         </div>
 
         <!-- Origin & Route Mode Toolbar -->
+        <div id="tnLayers" class="tn-layers" role="group" aria-label="Map POI layers">
+          <button class="tn-layer-btn active" data-layer="all" type="button">All</button>
+          <button class="tn-layer-btn" data-layer="gates" type="button">Gates</button>
+          <button class="tn-layer-btn" data-layer="food" type="button">Food</button>
+          <button class="tn-layer-btn" data-layer="lounges" type="button">Lounges</button>
+          <button class="tn-layer-btn" data-layer="amenities" type="button">Amenities</button>
+          <button class="tn-layer-btn" data-layer="restrooms" type="button">Restrooms</button>
+        </div>
+
         <div class="tn-toolbar">
           <label class="tn-origin-wrap">
             <span class="fd-k">You are at</span>
@@ -241,6 +259,8 @@
           </label>
           <div id="tnModes" class="tn-modes" role="group" aria-label="Route preference"></div>
         </div>
+
+        <button id="itineraryBtn" class="btn ghost" type="button" style="margin-left:auto;">Share Itinerary</button>
 
         <!-- Map + Turn-by-turn Directions -->
         <div class="tn-layout">
@@ -371,6 +391,18 @@
         </div>
       </div>
     </aside>
+
+
+    <div id="itineraryModal" class="overlay itin-overlay">
+      <div class="itin-modal-box">
+        <div class="itin-actions">
+          <button id="itineraryCopyBtn" class="btn ghost" type="button">Copy Summary</button>
+          <button id="itineraryPrintBtn" class="btn ghost" type="button">Print / Save PDF</button>
+          <button id="itineraryCloseBtn" class="btn danger" type="button">Close</button>
+        </div>
+        <div id="itineraryContent"></div>
+      </div>
+    </div>
 
 
     <div id="shortcutsOverlay" class="overlay"></div>

@@ -5,6 +5,7 @@
 
 import { VOHS_NODES, VOHS_ZONES } from "../data/vohsTerminal.js";
 import {
+  getState,
   setNavOrigin,
   setNavMode,
   setNavDestNode,
@@ -24,6 +25,8 @@ let startTx = 0;
 let startTy = 0;
 let movedDuringDrag = false;
 let animPhase = 0;
+
+let activeLayer = "all"; // all | gates | food | lounges | amenities | restrooms
 
 const ORIGIN_OPTIONS = [
   { id: "CURB_W", label: "Departures Curb (West)" },
@@ -234,6 +237,21 @@ function renderMapSvg(state, els) {
     const isFrom = n.id === fromId;
     const isTo = n.id === toId;
     const onRoute = route.nodeIds?.includes(n.id);
+
+    // Layer filter: always show start/end/on-route nodes; filter POIs otherwise
+    const keepByLayer =
+      activeLayer === "all" ||
+      isFrom ||
+      isTo ||
+      onRoute ||
+      (activeLayer === "gates" && n.type === "gate") ||
+      (activeLayer === "food" && n.type === "food") ||
+      (activeLayer === "lounges" && n.type === "lounge") ||
+      (activeLayer === "restrooms" && n.type === "restroom") ||
+      (activeLayer === "amenities" &&
+        ["amenity", "bagdrop", "checkin", "security", "hub", "entry", "junction"].includes(n.type));
+
+    if (!keepByLayer) continue;
     const col = nodeColor(n);
     const r = isTo || isFrom ? 8.5 : onRoute ? 6 : 4.2;
 
@@ -496,6 +514,21 @@ export function initTerminalNav(els) {
       processBoardingPassText(els.bpTextInput.value);
     });
   }
+
+  // POI Layer filter buttons
+  if (els.tnLayers) {
+    els.tnLayers.addEventListener("click", (e) => {
+      const btn = e.target.closest(".tn-layer-btn");
+      if (!btn) return;
+      activeLayer = btn.dataset.layer || "all";
+      els.tnLayers.querySelectorAll(".tn-layer-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.layer === activeLayer);
+      });
+      renderTerminalNav(getState(), els);
+    });
+  }
+
+
   if (els.bpDemoBtn) {
     els.bpDemoBtn.addEventListener("click", () => loadDemoBoardingPass());
   }

@@ -319,6 +319,7 @@ const state = {
   eventLog: [],
   errors: 0,
   autoSim: false,
+  securityWaits: { general: 12, fastTrack: 5, digiYatra: 3, bagDrop: 8 },
 
   // VOHS board + drawer
   vohsFlights: [],
@@ -474,6 +475,12 @@ export function applySecuritySurge(minutes = 20) {
   const computed = computeTimeline(tl);
   state.timeline = tl;
   state.timelineComputed = computed;
+  state.securityWaits = {
+    general: Math.min(55, 12 + state.timeline.securitySurge),
+    fastTrack: Math.min(25, 5 + Math.round(state.timeline.securitySurge * 0.45)),
+    digiYatra: Math.min(15, 3 + Math.round(state.timeline.securitySurge * 0.25)),
+    bagDrop: Math.min(35, 8 + Math.round(state.timeline.securitySurge * 0.35)),
+  };
   state.navRoute = computeTerminalRoute(state.navOrigin, state.navDest, state.navMode);
   logEvent(`scenario: security surge +${minutes}m`, "warn");
   emit();
@@ -494,6 +501,7 @@ export function resetScenarios() {
   const computed = computeTimeline(tl);
   state.timeline = tl;
   state.timelineComputed = computed;
+  state.securityWaits = { general: 12, fastTrack: 5, digiYatra: 3, bagDrop: 8 };
   state.navRoute = computeTerminalRoute(state.navOrigin, state.navDest, state.navMode);
   logEvent("scenarios reset");
   emit();

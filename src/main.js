@@ -42,6 +42,8 @@ import { initShortcuts } from "./ui/shortcuts.js";
 import { renderFlightDetail } from "./ui/flightDetail.js";
 import { renderVohsBoard } from "./ui/vohsBoard.js";
 import { renderBoardingPassCard } from "./ui/boardingPassCard.js";
+import { renderWaitsPanel } from "./ui/waitsPanel.js";
+import { initItineraryModal, renderItineraryModal } from "./ui/itineraryModal.js";
 import { initBackgroundScene, setBgMood } from "./ui/bgScene.js";
 
 const FIXTURE_URL = "./fixtures/snapshots.jsonl";
@@ -106,6 +108,14 @@ const els = {
   // Terminal Navigator + Boarding Pass
   gateRouteLabel: $("gateRouteLabel"),
   bpWalletCard: $("bpWalletCard"),
+  waitsSummary: $("waitsSummary"),
+  waitsPanel: $("waitsPanel"),
+  itineraryBtn: $("itineraryBtn"),
+  itineraryModal: $("itineraryModal"),
+  itineraryContent: $("itineraryContent"),
+  itineraryCopyBtn: $("itineraryCopyBtn"),
+  itineraryPrintBtn: $("itineraryPrintBtn"),
+  itineraryCloseBtn: $("itineraryCloseBtn"),
   bpUploadBtn: $("bpUploadBtn"),
   bpFileInput: $("bpFileInput"),
   bpDemoBtn: $("bpDemoBtn"),
@@ -115,6 +125,7 @@ const els = {
   bpPreview: $("bpPreview"),
   tnOriginSelect: $("tnOriginSelect"),
   tnModes: $("tnModes"),
+  tnLayers: $("tnLayers"),
   tnZoomIn: $("tnZoomIn"),
   tnZoomOut: $("tnZoomOut"),
   tnZoomFit: $("tnZoomFit"),
@@ -176,6 +187,8 @@ function render(state) {
   renderAutoSim(state, els);
   renderEventLog(state, els);
   renderWatchlist(state, els);
+  renderWaitsPanel(state, els);
+  renderItineraryModal(state, els);
   renderFlightDetail(state, els);
 
   // React 3D aviation background mood
@@ -222,6 +235,7 @@ initReplayDeck(els, FIXTURE_URL);
 /* ---------- Terminal Navigator + Boarding Pass ---------- */
 
 initTerminalNav(els);
+initItineraryModal(els);
 
 /* ---------- scenario buttons ---------- */
 
