@@ -16,6 +16,7 @@ import {
   resetScenarios,
   toggleWatch,
   loadVohsFlights,
+  loadLiveVohs,
   loadRotationChains,
   loadNotamTexts,
   setBoardFilter,
@@ -44,6 +45,7 @@ import { renderFlightDetail } from "./ui/flightDetail.js";
 import { renderVohsBoard } from "./ui/vohsBoard.js";
 import { renderBoardingPassCard } from "./ui/boardingPassCard.js";
 import { renderWaitsPanel } from "./ui/waitsPanel.js";
+import { renderLiveVohs } from "./ui/liveVohs.js";
 import { renderRippleGraph } from "./ui/rippleGraph.js";
 import { renderWaveRadar } from "./ui/waveRadar.js";
 import { renderAmenitiesStrip } from "./ui/amenitiesStrip.js";
@@ -53,6 +55,7 @@ import { initBackgroundScene, setBgMood } from "./ui/bgScene.js";
 const FIXTURE_URL = "./fixtures/snapshots.jsonl";
 const VOHS_URL = "./fixtures/vohs-flights.json";
 const NOTAMS_URL = "./fixtures/notams.json";
+const PROXY_BASE = "https://empirical-api-fjhg.onrender.com";
 const CHAINS_URL = "./fixtures/vohs-rotation-chains.json";
 
 const $ = (id) => document.getElementById(id);
@@ -115,6 +118,8 @@ const els = {
   bpWalletCard: $("bpWalletCard"),
   waitsSummary: $("waitsSummary"),
   waitsPanel: $("waitsPanel"),
+  liveVohsMeta: $("liveVohsMeta"),
+  liveVohsStrip: $("liveVohsStrip"),
   ripplePanel: $("ripplePanel"),
   waveRadar: $("waveRadar"),
   amenitiesStrip: $("amenitiesStrip"),
@@ -195,6 +200,7 @@ function render(state) {
   renderAutoSim(state, els);
   renderEventLog(state, els);
   renderWatchlist(state, els);
+  renderLiveVohs(state, els);
   renderWaitsPanel(state, els);
   renderAmenitiesStrip(state, els);
   renderRippleGraph(state, els);
@@ -331,6 +337,16 @@ els.fetchBtn.addEventListener("click", async () => {
 /* ---------- clock, 3D scene + boot ---------- */
 
 startClock(els);
+async function refreshLiveVohs() {
+  try {
+    const res = await fetch(`${PROXY_BASE}/api/vohs-live`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.flights) loadLiveVohs(data);
+  } catch (_) { }
+}
+refreshLiveVohs();
+setInterval(refreshLiveVohs, 30000);
 initBackgroundScene();
 
 Promise.all([

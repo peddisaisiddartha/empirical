@@ -2903,3 +2903,51 @@ body {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* ================= LIVE VOHS ADS-B STRIP ================= */
+.live-vohs-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 8px;
+}
+
+.live-ac-card {
+  background: rgba(7, 12, 26, 0.55);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid var(--ok);
+  border-radius: var(--r-sm);
+  padding: 8px 10px;
+  text-align: left;
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+  transition: border-color .15s, transform .12s;
+}
+
+.live-ac-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.live-ac-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+
+.live-ac-cs {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+}
+
+.live-ac-hex {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.live-ac-stats {
+  font-size: 10.5px;
+  color: var(--text-dim);
+}

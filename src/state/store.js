@@ -329,6 +329,9 @@ const state = {
 
   // VOHS board + drawer
   vohsFlights: [],
+  liveVohs: [],          // live aircraft from /api/vohs-live
+  liveVohsSource: null,
+  liveVohsUpdatedAt: null,
   selectedFlight: null,
   drawerOpen: false,
   drawerTab: "overview",
@@ -601,6 +604,14 @@ export function getTimelineComputed() {
 }
 
 /* ---------- VOHS flights + NOTAMs ---------- */
+
+export function loadLiveVohs(data) {
+  state.liveVohs = Array.isArray(data?.flights) ? data.flights : [];
+  state.liveVohsSource = data?.source || null;
+  state.liveVohsUpdatedAt = new Date().toISOString();
+  logEvent(`live VOHS radar: ${state.liveVohs.length} aircraft (${state.liveVohsSource || "stub"})`);
+  emit();
+}
 
 export function loadVohsFlights(flights) {
   state.vohsFlights = Array.isArray(flights) ? flights : [];
