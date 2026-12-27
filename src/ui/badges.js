@@ -5,6 +5,9 @@
 const SOURCE_LABEL = {
   "opensky-oauth2": "OpenSky live",
   "adsb-lol": "ADS-B live",
+  "adsb-one": "ADS-B live",
+  "adsb-fi": "ADS-B live",
+  "airplanes-live": "ADS-B live",
   "proxy-stub": "Proxy stub",
   "fixture": "Fixture",
 };
@@ -12,6 +15,9 @@ const SOURCE_LABEL = {
 const SOURCE_CLASS = {
   "opensky-oauth2": "live",
   "adsb-lol": "live",
+  "adsb-one": "live",
+  "adsb-fi": "live",
+  "airplanes-live": "live",
   "proxy-stub": "stub",
   "fixture": "fixture",
 };
