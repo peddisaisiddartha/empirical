@@ -4,7 +4,7 @@
 const CENTER = { lat: 17.2403, lon: 78.4294 }; // VOHS RGIA
 const KM_PER_LAT = 111.32;
 const KM_PER_LON = 111.32 * Math.cos((CENTER.lat * Math.PI) / 180);
-const MAX_NM = 60;
+const MAX_NM = 80;
 const MAX_KM = MAX_NM * 1.852;
 const SIZE = 520;
 const CX = SIZE / 2;
@@ -47,8 +47,8 @@ export function renderRadarScope(state, els) {
     const contacts = state.liveVohs || [];
     const src = state.liveVohsSource || "--";
 
-    // Range rings (15, 30, 45, 60 NM)
-    const rings = [15, 30, 45, 60]
+    // Range rings (15, 30, 45, 60, 80 NM)
+    const rings = [15, 30, 45, 60, 80]
         .map((nm) => {
             const rr = (nm / MAX_NM) * R;
             return `
