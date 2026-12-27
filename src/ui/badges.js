@@ -4,12 +4,14 @@
 
 const SOURCE_LABEL = {
   "opensky-oauth2": "OpenSky live",
+  "adsb-lol": "ADS-B live",
   "proxy-stub": "Proxy stub",
   "fixture": "Fixture",
 };
 
 const SOURCE_CLASS = {
   "opensky-oauth2": "live",
+  "adsb-lol": "live",
   "proxy-stub": "stub",
   "fixture": "fixture",
 };
@@ -29,8 +31,8 @@ export function renderBadges(state, els) {
 
   const cacheText =
     state.cached === true ? "hit" :
-    state.cached === false ? "miss" :
-    "n/a";
+      state.cached === false ? "miss" :
+        "n/a";
   els.cachePill.textContent = "Cache: " + cacheText;
 
   els.updatedPill.textContent = "Updated: " + formatTime(state.updatedAt);
