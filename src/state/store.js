@@ -329,7 +329,9 @@ const state = {
 
   // VOHS board + drawer
   vohsFlights: [],
-  liveVohs: [],          // live aircraft from /api/vohs-live
+  liveVohs: [],
+  liveVohsStatus: "loading", // loading | live | stale | empty
+  liveVohsError: null,
   liveVohsSource: null,
   liveVohsUpdatedAt: null,
   selectedFlight: null,
@@ -606,10 +608,34 @@ export function getTimelineComputed() {
 /* ---------- VOHS flights + NOTAMs ---------- */
 
 export function loadLiveVohs(data) {
-  state.liveVohs = Array.isArray(data?.flights) ? data.flights : [];
-  state.liveVohsSource = data?.source || null;
+  const incoming = Array.isArray(data?.flights) ? data.flights : [];
+  const source = data?.source || null;
+  const reason = data?.fallback_reason || null;
+
+  if (incoming.length > 0) {
+    state.liveVohs = incoming;
+    state.liveVohsSource = source;
+    state.liveVohsUpdatedAt = new Date().toISOString();
+    state.liveVohsStatus = "live";
+    state.liveVohsError = null;
+    logEvent(`live VOHS radar: ${incoming.length} aircraft (${source || "live"})`);
+    emit();
+    return;
+  }
+
+  // Empty or proxy-stub response: keep last-good contacts if we already had any
+  if (state.liveVohs.length > 0) {
+    state.liveVohsStatus = "stale";
+    state.liveVohsError = reason || "no_live_contacts_now";
+    emit();
+    return;
+  }
+
+  state.liveVohs = [];
+  state.liveVohsSource = source;
   state.liveVohsUpdatedAt = new Date().toISOString();
-  logEvent(`live VOHS radar: ${state.liveVohs.length} aircraft (${state.liveVohsSource || "stub"})`);
+  state.liveVohsStatus = "empty";
+  state.liveVohsError = reason || "no_aircraft_in_60nm";
   emit();
 }
 

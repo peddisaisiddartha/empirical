@@ -46,6 +46,7 @@ import { renderVohsBoard } from "./ui/vohsBoard.js";
 import { renderBoardingPassCard } from "./ui/boardingPassCard.js";
 import { renderWaitsPanel } from "./ui/waitsPanel.js";
 import { renderLiveVohs } from "./ui/liveVohs.js";
+import { renderRadarScope } from "./ui/radarScope.js";
 import { renderRippleGraph } from "./ui/rippleGraph.js";
 import { renderWaveRadar } from "./ui/waveRadar.js";
 import { renderAmenitiesStrip } from "./ui/amenitiesStrip.js";
@@ -120,6 +121,7 @@ const els = {
   waitsPanel: $("waitsPanel"),
   liveVohsMeta: $("liveVohsMeta"),
   liveVohsStrip: $("liveVohsStrip"),
+  radarScope: $("radarScope"),
   ripplePanel: $("ripplePanel"),
   waveRadar: $("waveRadar"),
   amenitiesStrip: $("amenitiesStrip"),
@@ -201,6 +203,7 @@ function render(state) {
   renderEventLog(state, els);
   renderWatchlist(state, els);
   renderLiveVohs(state, els);
+  renderRadarScope(state, els);
   renderWaitsPanel(state, els);
   renderAmenitiesStrip(state, els);
   renderRippleGraph(state, els);
@@ -337,14 +340,43 @@ els.fetchBtn.addEventListener("click", async () => {
 /* ---------- clock, 3D scene + boot ---------- */
 
 startClock(els);
+let liveRetryTimer = null;
+let liveIntervalTimer = null;
+
 async function refreshLiveVohs() {
+  const ctrl = new AbortController();
+  const timeoutId = setTimeout(() => ctrl.abort(), 15000);
+
   try {
-    const res = await fetch(`${PROXY_BASE}/api/vohs-live`);
-    if (!res.ok) return;
+    const res = await fetch(`${PROXY_BASE}/api/vohs-live`, { signal: ctrl.signal });
+    clearTimeout(timeoutId);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-    if (data && data.flights) loadLiveVohs(data);
-  } catch (_) { }
+    loadLiveVohs(data);
+
+    // If we got real contacts, settle into 30s polling
+    if (data?.flights?.length > 0) {
+      if (liveRetryTimer) { clearTimeout(liveRetryTimer); liveRetryTimer = null; }
+      if (!liveIntervalTimer) {
+        liveIntervalTimer = setInterval(refreshLiveVohs, 30000);
+      }
+      return;
+    }
+  } catch (_) {
+    clearTimeout(timeoutId);
+    loadLiveVohs({ source: "proxy-stub", flights: [], fallback_reason: "backend_waking_or_unreachable" });
+  }
+
+  // Retry in 4s until Render wakes or contacts appear
+  if (!liveRetryTimer) {
+    liveRetryTimer = setTimeout(() => {
+      liveRetryTimer = null;
+      refreshLiveVohs();
+    }, 4000);
+  }
 }
+
+refreshLiveVohs();
 refreshLiveVohs();
 setInterval(refreshLiveVohs, 30000);
 initBackgroundScene();
