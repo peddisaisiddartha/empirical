@@ -18,8 +18,8 @@ export function renderRippleGraph(state, els) {
       const cls = isActive
         ? "rp-step active"
         : isDownstream
-        ? "rp-step downstream"
-        : "rp-step";
+          ? "rp-step downstream"
+          : "rp-step";
 
       return `
         <div class="${cls}">
@@ -62,9 +62,10 @@ export function renderRippleGraph(state, els) {
 
   els.ripplePanel.innerHTML = `
     <div class="rp-head">
-      <div class="mono">
-        <span class="rp-tail">${chain.tail}</span> · ${chain.aircraft} · <span class="faint">${chain.airline}</span>
-      </div>
+        <div class="mono">
+          <span class="rp-tail">${chain.tail}</span> · ${chain.aircraft} · <span class="faint">${chain.airline}</span>
+          ${state.rippleSource === "backend" ? `<span class="pill live" style="margin-left:6px">backend</span>` : ""}
+        </div>
       <div class="rp-wave ${wave ? "" : "faint"} mono">
         ${wave ? `Wave: ${wave.label} · stress ${stressPct}%` : "Wave: --"}
       </div>

@@ -386,8 +386,9 @@ export function renderTerminalNav(state, els) {
     const destNode = VOHS_NODES[state.navDest] || VOHS_NODES.B22;
     const mins = state.navRoute?.minutes ?? "--";
     const meters = state.navRoute?.meters ?? "--";
+    const srcTag = state.navRouteSource === "backend" ? " · backend" : "";
     els.gateRouteLabel.textContent =
-      `${originNode.label} → ${destNode.label} · ${mins} min (${meters} m)`;
+      `${originNode.label} → ${destNode.label} · ${mins} min (${meters} m)${srcTag}`;
   }
 
   if (els.tnOriginSelect && document.activeElement !== els.tnOriginSelect) {

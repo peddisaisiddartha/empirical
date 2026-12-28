@@ -7,6 +7,13 @@ import {
   GATE_TO_NODE,
 } from "../data/vohsTerminal.js";
 
+import {
+  fetchBackendTerminalRoute,
+  fetchBackendBoardingPass,
+  fetchBackendRipple,
+  fetchBackendHealthBundle,
+} from "../api/backend.js";
+
 const listeners = new Set();
 const MAX_EVENTS = 50;
 
@@ -311,6 +318,10 @@ const state = {
   navDest: "B22",
   navMode: "fastest", // fastest | step_free | via_lounge | via_food | buggy
   navRoute: null,
+  navRouteSource: "local",       // local | backend
+  rippleSource: "local",         // local | backend
+  boardingPassSource: "local",   // local | backend
+  backendHealth: null,
   nearestAmenities: null,
   rotationChains: [],
   gateSchedule: [],
@@ -354,6 +365,7 @@ export function subscribe(fn) {
 }
 
 function computeRipple(s) {
+  if (s.rippleSource === "backend" && s.ripple) return;
   const chains = s.rotationChains || [];
   const activeName = s.boardingPass?.flight || s.selectedFlight?.flight || "EY353";
   let chain = chains.find((c) => c.steps?.some((st) => st.flight === activeName)) || chains[0] || null;
@@ -581,6 +593,8 @@ export function applyDelay(minutes = 25) {
   state.navRoute = computeTerminalRoute(state.navOrigin, state.navDest, state.navMode);
   logEvent(`scenario: inbound delay +${minutes}m`, "warn");
   emit();
+  syncTerminalRoute();
+  syncRipple();
 }
 
 export function applySecuritySurge(minutes = 20) {
@@ -597,6 +611,8 @@ export function applySecuritySurge(minutes = 20) {
   state.navRoute = computeTerminalRoute(state.navOrigin, state.navDest, state.navMode);
   logEvent(`scenario: security surge +${minutes}m`, "warn");
   emit();
+  syncTerminalRoute();
+  syncRipple();
 }
 
 export function applyNotamReroute() {
@@ -607,6 +623,8 @@ export function applyNotamReroute() {
   state.navRoute = computeTerminalRoute(state.navOrigin, state.navDest, state.navMode);
   logEvent("scenario: NOTAM reroute active", "warn");
   emit();
+  syncTerminalRoute();
+  syncRipple();
 }
 
 export function resetScenarios() {
@@ -618,6 +636,8 @@ export function resetScenarios() {
   state.navRoute = computeTerminalRoute(state.navOrigin, state.navDest, state.navMode);
   logEvent("scenarios reset");
   emit();
+  syncTerminalRoute();
+  syncRipple();
 }
 
 export function setAutoSim(on) {
@@ -724,6 +744,7 @@ export function setNavOrigin(originId) {
   logEvent(`terminal origin: ${VOHS_NODES[originId].label}`);
   state.nearestAmenities = computeNearestAmenities(state.navOrigin);
   emit();
+  syncTerminalRoute();
 }
 
 export function setNavMode(mode) {
@@ -732,6 +753,7 @@ export function setNavMode(mode) {
   state.navRoute = computeTerminalRoute(state.navOrigin, state.navDest, state.navMode);
   logEvent(`terminal mode: ${state.navMode}`);
   emit();
+  syncTerminalRoute();
 }
 
 export function setNavDestNode(gateNodeId) {
@@ -739,6 +761,7 @@ export function setNavDestNode(gateNodeId) {
   state.navDest = gateNodeId;
   state.navRoute = computeTerminalRoute(state.navOrigin, state.navDest, state.navMode);
   emit();
+  syncTerminalRoute();
 }
 
 /* ---------- Boarding Pass Scanner / Parser ---------- */
@@ -839,6 +862,8 @@ export function processBoardingPassText(text) {
     return;
   }
   applyBoardingPassData(parsed, null);
+  syncBoardingPass(text);
+  syncRipple();
 }
 
 export function processBoardingPassFile(file) {
@@ -922,6 +947,136 @@ export function computeNearestAmenities(fromNodeId = state.navOrigin || "CURB_W"
 
 
 // (ripple computed automatically in emit)
+/* ---------- Backend feature sync (with local fallback) ---------- */
+
+function mapBackendSteps(data) {
+  return (data.steps || []).map((s, i) => ({
+    text: s.instruction || `${s.from} → ${s.to}`,
+    minutes: s.minutes,
+    meters: s.meters,
+    nodeId: data.node_ids?.[i + 1] || data.dest,
+    label: s.to,
+  }));
+}
+
+export async function syncTerminalRoute() {
+  try {
+    const data = await fetchBackendTerminalRoute({
+      origin: state.navOrigin || "CURB_W",
+      gate: state.navDest || "GATE_29",
+      mode: state.navMode || "fastest",
+      securitySurge: state.timeline?.securitySurge || 0,
+    });
+    if (!data || !data.ok || !Array.isArray(data.node_ids)) return;
+
+    state.navRoute = {
+      origin: data.origin,
+      dest: data.dest,
+      mode: data.mode,
+      minutes: data.minutes,
+      meters: data.meters,
+      nodeIds: data.node_ids,
+      steps: mapBackendSteps(data),
+    };
+    state.navRouteSource = "backend";
+    emit();
+  } catch (_) {
+    // Keep local route when Render is asleep/unreachable
+  }
+}
+
+export async function syncBoardingPass(text) {
+  try {
+    const data = await fetchBackendBoardingPass(text);
+    if (!data || !data.ok) return;
+
+    const bp = state.boardingPass || {};
+    state.boardingPass = {
+      ...bp,
+      flight: data.flight || bp.flight,
+      gate: data.gate || bp.gate,
+      seat: data.seat || bp.seat,
+      boardingTime: data.boarding_time || bp.boardingTime,
+      passenger: data.passenger || bp.passenger,
+    };
+    if (data.gate_node) state.navDest = data.gate_node;
+
+    if (data.route_preview && data.route_preview.ok) {
+      const rp = data.route_preview;
+      state.navRoute = {
+        origin: rp.origin,
+        dest: rp.dest,
+        mode: rp.mode,
+        minutes: rp.minutes,
+        meters: rp.meters,
+        nodeIds: rp.node_ids,
+        steps: mapBackendSteps(rp),
+      };
+      state.navRouteSource = "backend";
+    }
+
+    state.boardingPassSource = "backend";
+    state.boardingPassStatus = "parsed";
+    state.boardingPassMessage = `Backend parsed: ${state.boardingPass.flight} · Gate ${state.boardingPass.gate} · Seat ${state.boardingPass.seat}`;
+    emit();
+  } catch (_) { }
+}
+
+export async function syncRipple() {
+  try {
+    const flight =
+      state.boardingPass?.flight ||
+      state.selectedFlight?.flight ||
+      "EY353";
+    const data = await fetchBackendRipple({
+      flight,
+      delayMin: state.timeline?.inboundDelay || 0,
+      securitySurgeMin: state.timeline?.securitySurge || 0,
+      notamReroute: !!state.timeline?.notamReroute,
+    });
+    if (!data || !data.ok) return;
+
+    state.ripple = {
+      activeName: data.flight,
+      chain: {
+        tail: data.tail,
+        airline: data.airline,
+        aircraft: data.aircraft,
+        critical_buffer_min: data.critical_buffer_min,
+        alt_corridors: data.alt_corridors || [],
+        steps: data.steps || [],
+      },
+      activeStepIdx: data.active_step_index || 0,
+      delay: data.impacts?.inbound_delay_min || 0,
+      surge: data.impacts?.security_surge_min || 0,
+      reroute: !!data.impacts?.notam_reroute,
+      turnaroundBreach: !!data.impacts?.turnaround_breach,
+      downstreamAffected: (data.impacts?.downstream_affected || []).map(
+        (x) => (typeof x === "string" ? x : x.flight)
+      ),
+      gate: data.gate,
+      gateConflict: !!data.impacts?.gate_conflict,
+      leaveShiftMin: data.impacts?.leave_by_shift_min || 0,
+      wave: data.wave || null,
+      waveStress: (data.wave?.stress_pct || 0) / 100,
+      source: "backend",
+    };
+    state.rippleSource = "backend";
+    emit();
+  } catch (_) { }
+}
+
+export async function syncBackendHealth() {
+  try {
+    const bundle = await fetchBackendHealthBundle();
+    state.backendHealth = {
+      ...bundle,
+      updatedAt: new Date().toISOString(),
+    };
+    emit();
+  } catch (_) { }
+}
+
 /* ---------- Flight selection ---------- */
 
 export function selectFlight(flightNumber, opts = {}) {
@@ -1011,6 +1166,8 @@ export function selectFlight(flightNumber, opts = {}) {
 
   logEvent(`selected ${f.flight} · ${f.from} → ${f.to} · ${isDeep ? "deep" : "basic"}`);
   emit();
+  syncTerminalRoute();
+  syncRipple();
 }
 
 /* ---------- Drawer actions ---------- */

@@ -24,6 +24,7 @@ import {
   selectFlight,
   closeDrawer,
   setDrawerTab,
+  syncBackendHealth,
 } from "./state/store.js";
 
 import { renderBadges } from "./ui/badges.js";
@@ -399,7 +400,7 @@ async function refreshLiveVohs() {
 }
 
 refreshLiveVohs();
-refreshLiveVohs();
+syncBackendHealth();
 setInterval(refreshLiveVohs, 30000);
 initBackgroundScene();
 

@@ -9,9 +9,15 @@ export function renderLiveVohs(state, els) {
   const src = state.liveVohsSource || "--";
 
   if (els.liveVohsMeta) {
+    const bh = state.backendHealth;
+    const up = bh?.metrics?.uptime_sec;
+    const snaps = bh?.metrics?.history_snapshots;
+    const backendTag = bh?.metrics?.ok
+      ? ` · backend ${typeof up === "number" ? Math.round(up) + "s" : "ok"}${typeof snaps === "number" ? " · hist " + snaps : ""}`
+      : "";
     els.liveVohsMeta.textContent = list.length
-      ? `${list.length} aircraft · source ${src}`
-      : `no live aircraft · source ${src}`;
+      ? `${list.length} aircraft · source ${src}${backendTag}`
+      : `no live aircraft · source ${src}${backendTag}`;
   }
 
   if (!list.length) {
