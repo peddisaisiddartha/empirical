@@ -608,9 +608,15 @@ export function getTimelineComputed() {
 /* ---------- VOHS flights + NOTAMs ---------- */
 
 export function loadLiveVohs(data) {
-  const incoming = Array.isArray(data?.flights) ? data.flights : [];
-  const source = data?.source || null;
-  const reason = data?.fallback_reason || null;
+  const incoming = Array.isArray(data)
+    ? data
+    : Array.isArray(data?.flights)
+      ? data.flights
+      : [];
+  const source = Array.isArray(data)
+    ? "adsb-fi"
+    : data?.source || null;
+  const reason = Array.isArray(data) ? null : data?.fallback_reason || null;
 
   if (incoming.length > 0) {
     state.liveVohs = incoming;
@@ -623,7 +629,6 @@ export function loadLiveVohs(data) {
     return;
   }
 
-  // Empty or proxy-stub response: keep last-good contacts if we already had any
   if (state.liveVohs.length > 0) {
     state.liveVohsStatus = "stale";
     state.liveVohsError = reason || "no_live_contacts_now";

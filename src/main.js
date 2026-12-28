@@ -324,6 +324,25 @@ els.fetchBtn.addEventListener("click", async () => {
   beginLiveFetch();
 
   try {
+    // Use already-fetched live VOHS ADS-B aircraft first (avoids 429)
+    const liveMatch = (getState().liveVohs || []).find(
+      (ac) => String(ac.icao24 || "").toLowerCase() === query.icao24
+    );
+    if (liveMatch) {
+      applyLiveTelemetry({
+        source: getState().liveVohsSource || "adsb-fi",
+        icao24: liveMatch.icao24,
+        callsign: liveMatch.callsign || liveMatch.flight || query.icao24.toUpperCase(),
+        station: query.station,
+        altitude_ft: liveMatch.altitude_ft,
+        velocity_kts: liveMatch.velocity_kts,
+        heading_deg: liveMatch.heading_deg,
+        cached: false,
+      });
+      els.fetchBtn.disabled = false;
+      els.fetchBtn.textContent = "Save & Fetch";
+      return;
+    }
     const url = `${base}/api/hero-flight?icao24=${query.icao24}&station=${query.station}`;
     const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
