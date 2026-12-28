@@ -53,6 +53,8 @@ import { renderWaveRadar } from "./ui/waveRadar.js";
 import { renderAmenitiesStrip } from "./ui/amenitiesStrip.js";
 import { initItineraryModal, renderItineraryModal } from "./ui/itineraryModal.js";
 import { initBackgroundScene, setBgMood } from "./ui/bgScene.js";
+import { initSkySight, renderSkySight } from "./ui/skySight.js";
+import { initFlexCard, renderFlexCard } from "./ui/flexCard.js";
 
 const FIXTURE_URL = "./fixtures/snapshots.jsonl";
 const VOHS_URL = "./fixtures/vohs-flights.json";
@@ -126,6 +128,19 @@ const els = {
   ripplePanel: $("ripplePanel"),
   waveRadar: $("waveRadar"),
   amenitiesStrip: $("amenitiesStrip"),
+  skySightMeta: $("skySightMeta"),
+  skyCompassBtn: $("skyCompassBtn"),
+  skyHeadingRange: $("skyHeadingRange"),
+  skyHeadingLabel: $("skyHeadingLabel"),
+  skyFlexBtn: $("skyFlexBtn"),
+  skyCaughtCount: $("skyCaughtCount"),
+  skySightView: $("skySightView"),
+  skySightList: $("skySightList"),
+  flexModal: $("flexModal"),
+  flexCardPreview: $("flexCardPreview"),
+  flexDownloadBtn: $("flexDownloadBtn"),
+  flexShareBtn: $("flexShareBtn"),
+  flexCloseBtn: $("flexCloseBtn"),
   itineraryBtn: $("itineraryBtn"),
   itineraryModal: $("itineraryModal"),
   itineraryContent: $("itineraryContent"),
@@ -207,6 +222,8 @@ function render(state) {
   renderRadarScope(state, els);
   renderWaitsPanel(state, els);
   renderAmenitiesStrip(state, els);
+  renderSkySight(state, els);
+  renderFlexCard(state, els);
   renderRippleGraph(state, els);
   renderWaveRadar(state, els);
   renderItineraryModal(state, els);
@@ -257,6 +274,8 @@ initReplayDeck(els, FIXTURE_URL);
 
 initTerminalNav(els);
 initItineraryModal(els);
+initSkySight(els);
+initFlexCard(els);
 
 /* ---------- scenario buttons ---------- */
 

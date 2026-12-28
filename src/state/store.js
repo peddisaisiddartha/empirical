@@ -16,6 +16,44 @@ import {
 
 const listeners = new Set();
 const MAX_EVENTS = 50;
+const INTL_PREFIXES = new Set([
+  "EY", "BA", "EK", "SQ", "KL", "QR", "TK", "LH", "AF",
+  "QF", "TG", "MH", "JL", "NH", "AI", "UA", "DL", "AA", "CX", "NZ",
+]);
+
+function readCaughtPlanes() {
+  try {
+    const raw = localStorage.getItem("empirical_caught_planes");
+    const arr = raw ? JSON.parse(raw) : [];
+    return Array.isArray(arr) ? arr : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function persistCaughtPlanes() {
+  try {
+    localStorage.setItem("empirical_caught_planes", JSON.stringify(state.caughtPlanes || []));
+  } catch (_) { }
+}
+
+export function getPlaneRarity(ac) {
+  const cs = String(ac?.callsign || ac?.flight || "").toUpperCase();
+  const prefix = cs.slice(0, 2);
+  const alt = Number(ac?.altitude_ft);
+
+  let altTag = "LOW";
+  let score = 1;
+  if (Number.isFinite(alt)) {
+    if (alt >= 30000) { altTag = "CRUISE"; score = 3; }
+    else if (alt >= 10000) { altTag = "APPROACH"; score = 2; }
+  }
+
+  const intl = INTL_PREFIXES.has(prefix);
+  const label = intl ? `INTL · ${altTag}` : altTag;
+  const cls = intl ? "live" : (score >= 3 ? "fixture" : "stub");
+  return { label, score: score + (intl ? 2 : 0), cls };
+}
 
 function nowHHMMSS() {
   const d = new Date();
@@ -335,6 +373,7 @@ const state = {
   food: [],
   eventLog: [],
   errors: 0,
+  caughtPlanes: readCaughtPlanes(),
   autoSim: false,
   securityWaits: { general: 12, fastTrack: 5, digiYatra: 3, bagDrop: 8 },
 
@@ -524,6 +563,47 @@ export function toggleWatch(hex) {
   });
   logEvent(has ? `watch removed: ${h}` : `watch added: ${h}`);
 }
+
+
+/* ---------- Sky Sight caught planes ---------- */
+
+export function catchPlane(ac) {
+  if (!ac || !ac.icao24) return;
+  const icao = String(ac.icao24).toLowerCase();
+  const list = Array.isArray(state.caughtPlanes) ? state.caughtPlanes : [];
+  const existing = list.find((p) => String(p.icao24).toLowerCase() === icao);
+
+  if (existing) {
+    logEvent(`already caught ${existing.callsign}`);
+    emit();
+    return;
+  }
+
+  const entry = {
+    icao24: icao,
+    callsign: ac.callsign || ac.flight || icao.toUpperCase(),
+    altitude_ft: ac.altitude_ft ?? null,
+    velocity_kts: ac.velocity_kts ?? null,
+    heading_deg: ac.heading_deg ?? ac.track ?? null,
+    lat: ac.lat ?? null,
+    lon: ac.lon ?? null,
+    caughtAt: new Date().toISOString(),
+    rarity: getPlaneRarity(ac),
+  };
+
+  state.caughtPlanes = [entry, ...list].slice(0, 60);
+  persistCaughtPlanes();
+  logEvent(`caught ${entry.callsign} · ${entry.rarity.label}`);
+  emit();
+}
+
+export function clearCaughtPlanes() {
+  state.caughtPlanes = [];
+  persistCaughtPlanes();
+  logEvent("caught planes cleared");
+  emit();
+}
+
 
 /* ---------- live fetch ---------- */
 

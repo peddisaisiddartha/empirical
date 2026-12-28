@@ -188,6 +188,28 @@
       </section>
 
 
+      <!-- SKY SIGHT -->
+      <section class="panel sky-sight-panel">
+        <div class="panel-head">
+          <span class="panel-title">Sky Sight · Point &amp; Catch</span>
+          <span id="skySightMeta" class="panel-sub mono">VOHS T4 · live sky</span>
+        </div>
+        <div class="sky-sight-toolbar">
+          <button id="skyCompassBtn" class="btn ghost" type="button">Enable Compass</button>
+          <label class="sky-heading-wrap">
+            <span class="fd-k">Heading</span>
+            <input id="skyHeadingRange" type="range" min="0" max="359" value="0" />
+            <span id="skyHeadingLabel" class="pill mono">0°</span>
+          </label>
+          <button id="skyFlexBtn" class="btn" type="button">Generate Flex Card</button>
+          <span id="skyCaughtCount" class="pill mono">0 caught</span>
+        </div>
+        <div id="skySightView" class="sky-sight-view"></div>
+        <div id="skySightList" class="sky-sight-list"></div>
+      </section>
+
+
+
 
 
       <!-- VOHS RIPPLE CASCADE DIGITAL TWIN -->
@@ -437,6 +459,17 @@
           <button id="itineraryCloseBtn" class="btn danger" type="button">Close</button>
         </div>
         <div id="itineraryContent"></div>
+      </div>
+    </div>
+
+    <div id="flexModal" class="overlay flex-overlay">
+      <div class="flex-modal-box">
+        <div class="flex-actions">
+          <button id="flexDownloadBtn" class="btn ghost" type="button">Download SVG</button>
+          <button id="flexShareBtn" class="btn ghost" type="button">Share</button>
+          <button id="flexCloseBtn" class="btn danger" type="button">Close</button>
+        </div>
+        <div id="flexCardPreview"></div>
       </div>
     </div>
 

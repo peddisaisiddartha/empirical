@@ -2994,3 +2994,92 @@ body {
     max-height: 360px;
   }
 }
+
+
+/* ================= SKY SIGHT + FLEX CARD ================= */
+
+.sky-sight-panel .sky-sight-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.sky-heading-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 180px;
+}
+
+.sky-heading-wrap input[type="range"] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.sky-sight-view {
+  width: 100%;
+  min-height: 260px;
+  border-radius: var(--r-md);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 80%, rgba(56, 189, 248, 0.12), rgba(4, 8, 18, 0.95));
+  touch-action: none;
+}
+
+.sky-sight-view svg {
+  display: block;
+  width: 100%;
+}
+
+.sky-plane {
+  cursor: pointer;
+}
+
+.sky-plane:hover circle {
+  fill: rgba(56, 189, 248, 0.38);
+}
+
+.sky-plane.caught circle {
+  stroke: var(--ok);
+  stroke-width: 1.5;
+}
+
+.sky-sight-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.flex-overlay {
+  z-index: 92;
+}
+
+.flex-modal-box {
+  width: min(760px, 94vw);
+  max-height: 92vh;
+  overflow-y: auto;
+  background: rgba(7, 12, 26, 0.96);
+  border: 1px solid rgba(120, 180, 255, 0.35);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  display: grid;
+  gap: var(--sp-3);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+}
+
+.flex-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#flexCardPreview svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--r-md);
+  border: 1px solid var(--hairline);
+}
