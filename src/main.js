@@ -334,9 +334,12 @@ els.fetchBtn.addEventListener("click", async () => {
         icao24: liveMatch.icao24,
         callsign: liveMatch.callsign || liveMatch.flight || query.icao24.toUpperCase(),
         station: query.station,
+        origin: "VOHS",
+        destination: "LIVE",
         altitude_ft: liveMatch.altitude_ft,
         velocity_kts: liveMatch.velocity_kts,
         heading_deg: liveMatch.heading_deg,
+        eta: "--",
         cached: false,
       });
       els.fetchBtn.disabled = false;

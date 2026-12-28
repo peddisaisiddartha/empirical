@@ -37,13 +37,14 @@ function phaseFromHero(hero, timeline, flight) {
 export function renderHeroCard(state, els) {
   const h = state.hero || {};
   const f = state.selectedFlight || null;
+  const isLive = !f;
 
   const cs = h.callsign || f?.flight || "--";
   const prefix = prefixOf(cs);
   const from = h.origin || f?.from || "VOHS";
-  const to = h.destination || f?.to || "--";
-  const fromCity = CITY[from] || "";
-  const toCity = CITY[to] || "";
+  const to = h.destination || f?.to || (isLive ? "LIVE" : "--");
+  const fromCity = isLive ? "Hyderabad" : (CITY[from] || "");
+  const toCity = isLive ? "ADS-B track" : (CITY[to] || "");
 
   els.heroCallsign.innerHTML = `
     <span class="air-badge air-${prefix.toLowerCase()}" style="width:32px;height:32px;font-size:12px;vertical-align:middle;margin-right:8px;">${prefix}</span>${cs}
@@ -55,7 +56,7 @@ export function renderHeroCard(state, els) {
     ${to}${toCity ? ` <span class="dim" style="font-size:12px">${toCity}</span>` : ""}
   `;
 
-  const phase = phaseFromHero(h, state.timelineComputed, f);
+  const phase = isLive ? "LIVE ADS-B" : phaseFromHero(h, state.timelineComputed, f);
   els.heroPhase.textContent = phase;
   els.heroPhase.className = "hero-phase" +
     (phase === "DELAYED" || phase === "CONGESTED" || phase === "ON GROUND" ? " warn" : "") +
@@ -63,9 +64,9 @@ export function renderHeroCard(state, els) {
 
   const icao = (h.icao24 || state.query?.icao24 || "").toLowerCase();
   const stn = state.query?.station || from || "VOHS";
-  const deepTag = f?.deep
+  const deepTag = (!isLive && f?.deep)
     ? ` · ${f.airline} ${f.aircraft ? `· ${f.aircraft.type} (${f.aircraft.reg})` : ""}`
-    : "";
+    : (isLive ? " · live ADS-B contact" : "");
   els.heroMeta.textContent =
     (icao ? `icao24: ${icao} · ` : "") + `station: ${stn}${deepTag}`;
 
@@ -73,22 +74,6 @@ export function renderHeroCard(state, els) {
   els.heroSpeed.textContent = h.velocity_kts != null ? `${h.velocity_kts} kts` : "--";
   els.heroHeading.textContent = h.heading_deg != null ? `${h.heading_deg}°` : "--";
 
-
-  // Real aircraft photo banner
-  if (els.heroPhoto) {
-    const imgUrl = f?.photo || h.photo || "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=900&q=80";
-    els.heroPhoto.innerHTML = `
-      <div class="hero-photo-card">
-        <img src="${imgUrl}" alt="${f?.aircraft?.type || cs}" loading="lazy" />
-        <div class="hero-photo-overlay">
-          <span class="mono">${f?.aircraft?.type || f?.airline || "VOHS Airspace"}</span>
-          <span class="mono dim">${f?.aircraft?.reg || from + " → " + to}</span>
-        </div>
-      </div>
-    `;
-  }
-
-
-  const eta = h.eta || f?.scheduled || state.timelineComputed?.times?.gate || "--";
+  const eta = isLive ? "--" : (h.eta || f?.scheduled || state.timelineComputed?.times?.gate || "--");
   els.heroEta.textContent = eta;
 }

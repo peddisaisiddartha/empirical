@@ -518,8 +518,34 @@ export function toggleWatch(hex) {
 export function beginLiveFetch() { set({ loading: true, error: null }); }
 
 export function applyLiveTelemetry(data) {
+  const incoming = data?.hero ?? data ?? {};
+  const incomingCs = String(incoming.callsign || "").trim().toUpperCase();
+  const incomingHex = String(incoming.icao24 || "").trim().toLowerCase();
+
+  const sel = state.selectedFlight;
+  const selCs = String(sel?.flight || "").trim().toUpperCase();
+  const matchesSelected =
+    sel &&
+    ((incomingCs && incomingCs === selCs) ||
+      (incomingHex && sel.icao24 && incomingHex === String(sel.icao24).toLowerCase()));
+
+  // If this live contact is not the fixture flight currently selected, detach EY353 deep data
+  if (sel && !matchesSelected) {
+    state.selectedFlight = null;
+    state.drawerOpen = false;
+    state.rotation = { inbound: "--", turnaround: "--", outbound: "--" };
+    state.notams = [];
+    state.food = [];
+  }
+
   set({
-    hero: data.hero ?? data,
+    hero: {
+      ...incoming,
+      origin: incoming.origin || (matchesSelected ? sel?.from : "VOHS") || "VOHS",
+      destination: incoming.destination || (matchesSelected ? sel?.to : "LIVE") || "LIVE",
+      eta: incoming.eta || (matchesSelected ? sel?.scheduled : "--") || "--",
+      photo: matchesSelected ? sel?.photo : null,
+    },
     source: data.source || "proxy-stub",
     cached: typeof data.cached === "boolean" ? data.cached : null,
     updatedAt: new Date().toISOString(),
